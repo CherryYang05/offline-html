@@ -23,13 +23,13 @@ function slice(start, end) {
   return runtime.slice(from, to);
 }
 const functions = ['  function changed()', '  function decodedPath()', '  function authoredSnapshot(doc)'].map((start,i)=>slice(start,['  function openPanel()', '  function download(', '  $(\'#review-connect\').addEventListener'][i])).join('\n');
-class Parser { parseFromString(text){return {childNodes:[{nodeType:1,outerHTML:text}]};} }
+class Parser { parseFromString(text){return {querySelectorAll:()=>[],childNodes:[{nodeType:1,outerHTML:text}]};} }
 
-function setup({supportsPicker=true}={}) {
+function setup({supportsPicker=true, reviewReadOnly=false}={}) {
   const nodes = new Map();
   const $ = name => { if(!nodes.has(name))nodes.set(name,{dataset:{}}); return nodes.get(name); };
   const qa = { selected:null, text:'First edit', writes:0, aborts:0, opens:0, timers:new Map(), messages:[] };
-  const context = vm.createContext({qa, $, status:$('#review-status'), window:{isSecureContext:true},
+  const context = vm.createContext({qa, $, reviewReadOnly, reviewDataError:'批注数据无法读取', status:$('#review-status'), window:{isSecureContext:true},
     location:{protocol:'file:',pathname:path.pathname}, document:{}, Node:{ELEMENT_NODE:1},
     DOMException, DOMParser:Parser, XMLSerializer:class {}, TextEncoder, TextDecoder,
     notify:message=>qa.messages.push(message), uid:()=>String(qa.writes+1),
@@ -138,6 +138,19 @@ try {
   {
     const qa=setup({supportsPicker:false});qa.edit('Unsaved');await qa.clickSave();assert.equal(qa.menu(),true);assert.match(qa.status(),/导出 HTML 副本/);
     console.log('PASS unsupported picker exposes file menu and export fallback');
+  }
+  await restore();
+  {
+    const qa = setup({reviewReadOnly:true});
+    qa.edit('Attempted edit with unreadable comments');
+    await qa.clickSave();
+    await qa.flush();
+    assert.equal(qa.menu(), true);
+    assert.match(qa.status(), /批注数据无法读取/);
+    assert.equal(qa.opens, 0);
+    assert.equal(qa.writes, 0);
+    assert.equal(await readFile(path, 'utf8'), base);
+    console.log('PASS unreadable comments prevent picker access and all writes');
   }
 } finally {
   await rm(directory, {recursive:true, force:true});

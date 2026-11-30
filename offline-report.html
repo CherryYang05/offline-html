@@ -3840,8 +3840,17 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
 
 <script id="rsi-source-snapshot">
 let offlineSource;
+// 给脚本生成图表的空容器加 data-rsi-render；输入数据、脚本和可批注正文放在容器外。
+// 保存时移除生成结果，重新打开文件后由脚本重建。
+function clearReportRenderOutputs(reading) {
+  reading.querySelectorAll('[data-rsi-runtime]').forEach(node => node.remove());
+  for (const outlet of reading.querySelectorAll('[data-rsi-render]')) {
+    outlet.replaceChildren(...outlet.querySelectorAll(':scope > template[data-rsi-fallback]'));
+  }
+}
 document.addEventListener('DOMContentLoaded', () => {
   offlineSource = document.cloneNode(true);
+  clearReportRenderOutputs(offlineSource.querySelector('main .reading'));
 }, { once: true });
 </script>
 
@@ -3909,11 +3918,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const deckPrev = document.createElement('button');
   deckPrev.type = 'button';
   deckPrev.className = 'slide-nav-btn';
+  const deckPrevLabel = deckPrev.appendChild(document.createElement('span'));
   const deckDots = document.createElement('div');
   deckDots.className = 'slide-dots';
   const deckNext = document.createElement('button');
   deckNext.type = 'button';
   deckNext.className = 'slide-nav-btn';
+  const deckNextLabel = deckNext.appendChild(document.createElement('span'));
   deckBar.append(deckPrev, deckDots, deckNext);
   document.getElementById('document').append(deckBar);
 
@@ -3940,7 +3951,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const li = document.createElement('li');
       const a = document.createElement('a');
-      a.href = '#' + sheet.id;
+      a.href = '#' + encodeURIComponent(sheet.id);
       const nSpan = document.createElement('span');
       nSpan.className = 'toc-number';
       nSpan.textContent = sheetNum;
@@ -3963,7 +3974,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           const subLi = document.createElement('li');
           const subA = document.createElement('a');
-          subA.href = '#' + topic.id;
+          subA.href = '#' + encodeURIComponent(topic.id);
           const sn = document.createElement('span');
           sn.className = 'toc-number';
           sn.textContent = topicNum;
@@ -3976,7 +3987,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const details = document.createElement('details');
         details.className = 'toc-group';
-        details.open = tocInitialized ? (prevOpen.has('#' + sheet.id) || sheet.contains(getTopics()[current])) : true;
+        details.open = !tocInitialized || prevOpen.has(a.hash) || sheet.contains(getTopics()[current]);
         const summary = document.createElement('summary');
         summary.title = '展开或折叠本章目录';
         summary.append(a);
@@ -3988,22 +3999,18 @@ document.addEventListener('DOMContentLoaded', () => {
       rootOl.append(li);
     });
     nav.replaceChildren(rootOl);
+    if (sheets.length) brand.href = '#' + encodeURIComponent(sheets[0].id);
     tocInitialized = true;
     syncFoldBtn();
-    bindTOCLinks();
     rebuildSlideDots();
   }
 
-  function bindTOCLinks() {
-    nav.querySelectorAll('a[href^="#"]').forEach(a => {
-      a.addEventListener('click', event => {
-        const target = document.querySelector(a.hash);
-        if (target && target.closest('.sheet')) {
-          event.preventDefault();
-          navigateTo(target);
-        }
-      });
-    });
+  function fragmentTarget(hash) {
+    const raw = hash.slice(1);
+    if (!raw) return null;
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch { /* A literal % is valid in an HTML id. */ }
+    return document.getElementById(id);
   }
 
   function rebuildSlideDots() {
@@ -4054,6 +4061,22 @@ document.addEventListener('DOMContentLoaded', () => {
     return target?.closest('.topic') || target?.querySelector('.topic') || target?.closest('.sheet')?.querySelector('.topic');
   }
 
+  function revealComponentContent(target) {
+    for (let node = target; node && node.id !== 'document'; node = node.parentElement) {
+      if (node.matches('details')) node.open = true;
+      if (node.matches('.rsi-chart > .table-wrap')) {
+        const chart = node.parentElement;
+        if (!chart.classList.contains('is-data-open')) {
+          chart.querySelector('.rsi-chart-toggle')?.click();
+          chart.classList.add('is-data-open');
+        }
+      }
+      if (node.hidden && node.matches('[role=tabpanel]')) {
+        document.getElementById(node.getAttribute('aria-labelledby'))?.click();
+      }
+    }
+  }
+
   const brand = document.querySelector('.site-brand');
   function syncBrandTitle() {
     const t = document.title.trim() || '离线汇报';
@@ -4061,10 +4084,6 @@ document.addEventListener('DOMContentLoaded', () => {
     brand.title = t;
   }
   syncBrandTitle();
-  brand.addEventListener('click', event => {
-    const first = getSheets()[0];
-    if (first) { event.preventDefault(); navigateTo(first); }
-  });
 
   function counter() {
     const topics = getTopics();
@@ -4094,9 +4113,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('next').disabled = !nextTopic;
 
     deckPrev.disabled = !prevTopic;
-    deckPrev.innerHTML = prevTopic ? '<span>← 上一节：' + (prevTopic.dataset.title || '') + '</span>' : '<span>已是第一节</span>';
+    deckPrevLabel.textContent = prevTopic ? '← 上一节：' + (prevTopic.dataset.title || '') : '已是第一节';
     deckNext.disabled = !nextTopic;
-    deckNext.innerHTML = nextTopic ? '<span>下一节：' + (nextTopic.dataset.title || '') + ' →</span>' : '<span>已是最后一节</span>';
+    deckNextLabel.textContent = nextTopic ? '下一节：' + (nextTopic.dataset.title || '') + ' →' : '已是最后一节';
     [...deckDots.children].forEach((dot, idx) => dot.setAttribute('aria-current', String(idx === current)));
 
     if (announcedTopic !== topic) {
@@ -4106,9 +4125,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function mark(id) {
+    const hash = '#' + encodeURIComponent(id);
     let active = null;
     nav.querySelectorAll('a').forEach(a => {
-      const selected = a.hash === '#' + id;
+      const selected = a.hash === hash;
       a.classList.toggle('active', selected);
       a.classList.remove('branch-active');
       if (selected) { a.setAttribute('aria-current', 'location'); active = a; }
@@ -4149,24 +4169,69 @@ document.addEventListener('DOMContentLoaded', () => {
     counter();
     if (presentation) {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      mark(topic.dataset.anchor || topic.id);
+      if (target && topic.contains(target) && target !== topic) {
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }
+      mark(topic.id);
       queueFit();
     } else {
       const el = target || topic;
       el.scrollIntoView({ behavior: 'instant', block: 'start' });
-      pinNavigation(el.id || topic.id);
+      pinNavigation(el.matches('.sheet') ? el.id : topic.id);
       mark(navigationPin.id);
     }
   }
 
-  function navigateTo(target) {
+  function navigateTo(target, writeFragment = true) {
     const topics = getTopics();
     const topic = topicFor(target);
     if (!topic) return;
+    revealComponentContent(target);
     showTopic(topics.indexOf(topic), target);
-    history.replaceState(null, '', '#' + target.id);
+    if (writeFragment) history.replaceState(null, '', '#' + encodeURIComponent(target.id));
     closeMenu();
   }
+
+  function followReportLink(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.isContentEditable || link.hasAttribute('download')) return;
+    const browsingTarget = link.getAttribute('target') || document.querySelector('base[target]')?.target;
+    if (browsingTarget && browsingTarget.toLowerCase() !== '_self') return;
+    let url;
+    try { url = new URL(link.getAttribute('href'), link.baseURI); } catch { return; }
+    if (!url.hash || url.href.split('#')[0] !== location.href.split('#')[0]) return;
+    const target = fragmentTarget(url.hash);
+    if (!target?.closest('.reading .sheet')) return;
+    event.preventDefault();
+    if (nav.contains(link) || link === brand) {
+      navigateTo(target);
+      return;
+    }
+    const sourceTopic = link.closest('.topic');
+    if (url.hash !== location.hash || (presentation && sourceTopic !== topicFor(target))) {
+      // A source slide may have been reached with the arrow keys and have no URL fragment.
+      history.replaceState({ ...history.state, reportReturn: { topic: sourceTopic?.id, top: scrollY } }, '');
+      history.pushState(null, '', url.hash);
+    }
+    navigateTo(target, false);
+  }
+  brand.addEventListener('click', followReportLink);
+  nav.addEventListener('click', followReportLink);
+  document.querySelector('.reading').addEventListener('click', followReportLink);
+
+  function followLocation(back) {
+    const target = (back?.topic && document.getElementById(back.topic)) || fragmentTarget(location.hash);
+    if (target?.closest('.reading .sheet')) navigateTo(target, false);
+    if (back) window.scrollTo({ top: back.top, behavior: 'instant' });
+  }
+  let locationFrame;
+  function queueLocation() {
+    cancelAnimationFrame(locationFrame);
+    locationFrame = requestAnimationFrame(() => followLocation(history.state?.reportReturn));
+  }
+  window.addEventListener('popstate', queueLocation);
+  window.addEventListener('hashchange', queueLocation);
 
   present.addEventListener('click', () => {
     const topics = getTopics();
@@ -4288,6 +4353,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Object.assign(window, {
     queueFit,
     navigateTo,
+    revealComponentContent,
     counter,
     rebuildTOC,
     showTopic,
@@ -4297,10 +4363,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   counter();
   mark(getTopics()[0]?.id || 'background-main');
-  if (location.hash) {
-    const initialHash = location.hash, target = document.getElementById(initialHash.slice(1));
-    if (target) requestAnimationFrame(() => { if (location.hash === initialHash) navigateTo(target); });
-  }
+  if (location.hash) requestAnimationFrame(() => followLocation());
 }, { once: true });
 </script>
 
@@ -4314,12 +4377,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const sourceDoc = offlineSource;
   const openedSnapshot = authoredSnapshot(sourceDoc);
   const openedModification = location.protocol === 'file:' ? document.lastModified : null;
-  const protectedSelector = '[data-zoomable],script,style,.doc-footer,.doc-eyebrow';
-  const blockSelector = '.doc-main-title,.doc-subtitle,.heading-text,p,blockquote,li,td,th,figcaption,h3:not(.topic-title):not(.section-title),h4:not(.topic-title):not(.section-title)';
+  const protectedSelector = '[data-zoomable],[data-rsi-render],[data-rsi-runtime],script,style,.doc-footer,.doc-eyebrow';
+  const blockSelector = '.doc-main-title,.doc-subtitle,.heading-text,p,pre,code,blockquote,li,td,th,figcaption,h3:not(.topic-title):not(.section-title),h4:not(.topic-title):not(.section-title)';
 
-  let state;
-  try { state = JSON.parse($('#rsi-review-data').textContent); } catch { state = { version: 4, threads: [] }; }
-  if (!Array.isArray(state.threads)) state.threads = [];
+  function readReviewData() {
+    let data;
+    try { data = JSON.parse($('#rsi-review-data')?.textContent); } catch { return null; }
+    const hasText = value => typeof value === 'string' && value.trim().length > 0;
+    const textFieldsValid = (record, keys) => keys.every(key => record[key] == null || typeof record[key] === 'string');
+    const timestampValid = value => value == null || typeof value === 'string' || Number.isFinite(value);
+    function anchorValid(anchor) {
+      if (!hasText(anchor?.blockId)) return false;
+      const textFields = ['quote', 'originalQuote', 'prefix', 'suffix', 'chapterId', 'textHash', 'reason'];
+      return textFieldsValid(anchor, textFields) &&
+        Boolean(anchor.quote || anchor.originalQuote) &&
+        ['start', 'end'].every(key => anchor[key] == null || (Number.isSafeInteger(anchor[key]) && anchor[key] >= 0)) &&
+        ['edited', 'repeated', 'orphaned'].every(key => anchor[key] == null || typeof anchor[key] === 'boolean');
+    }
+    if (!Array.isArray(data?.threads) || (data.preferences != null &&
+        (typeof data.preferences !== 'object' || Array.isArray(data.preferences)))) return null;
+    const ids = new Set();
+    for (const thread of data.threads) {
+      if (!hasText(thread?.id) || ids.has(thread.id)) return null;
+      ids.add(thread.id);
+      if (!textFieldsValid(thread, ['chapterId', 'chapterTitle', 'intent']) ||
+          (thread.resolved != null && typeof thread.resolved !== 'boolean') || !timestampValid(thread.resolvedAt)) return null;
+      if (!Array.isArray(thread.anchors) || !thread.anchors.length || !thread.anchors.every(anchorValid)) return null;
+      if (!Array.isArray(thread.messages) || !thread.messages.length || !thread.messages.every(m =>
+        hasText(m?.text) && textFieldsValid(m, ['id']) && timestampValid(m.createdAt) && timestampValid(m.editedAt))) return null;
+      if (thread.anchorHistory != null && (!Array.isArray(thread.anchorHistory) ||
+          !thread.anchorHistory.every(entry => Array.isArray(entry?.anchors) && entry.anchors.every(anchorValid)))) return null;
+    }
+    return data;
+  }
+
+  const loadedReview = readReviewData();
+  const reviewReadOnly = !loadedReview;
+  const reviewDataError = '批注数据无法读取。请保留原文件，从完好副本恢复后再编辑。';
+  // Empty collections let reading components hydrate. This fallback must never be saved.
+  const state = loadedReview || { threads: [] };
 
   const referencedIds = new Set(state.threads.flatMap(thread => [
     ...thread.anchors, ...(thread.anchorHistory || []).flatMap(entry => entry.anchors)
@@ -4391,6 +4487,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const quote = anchor.quote || anchor.originalQuote;
     if (!quote) return null;
     const prefix = anchor.prefix || '', suffix = anchor.suffix || '';
+    // Numbers can change roles while remaining unique in a paragraph (e.g. baseline vs optimized).
+    const measurement = /^[+−±-]?(?:\p{Nd}+(?:[.,]\p{Nd}+)*|\.\p{Nd}+)(?:e[+-]?\d+)?\s*(?:[%％‰°]|\p{L}[\p{L}\p{N}/·^%²³-]*)?$/iu.test(quote.trim());
+    const clauseBreak = /[，,；;。!?！？\n]/u;
+    const leftContext = prefix.split(clauseBreak).at(-1);
+    const rightContext = suffix.split(clauseBreak)[0];
+    const hasLeftLabel = /[\p{L}\p{N}]/u.test(leftContext);
+    const hasRightLabel = /[\p{L}\p{N}]/u.test(rightContext);
+    function matchesMeasurementContext(offset) {
+      const limit = offset + quote.length;
+      if (!hasLeftLabel && !hasRightLabel) return false;
+      if (hasLeftLabel && !text.endsWith(leftContext, offset)) return false;
+      if (hasRightLabel && !text.startsWith(rightContext, limit)) return false;
+      // A substring of 120, 0.20 or −20 must not silently replace a selection of 20.
+      const leadingNumber = /(?:\p{Nd}[.,]?|[+−±-])$/u;
+      const trailingNumber = /^(?:[.,]?\p{Nd})/u;
+      return !(leadingNumber.test(text.slice(Math.max(0, offset - 2), offset)) && !leadingNumber.test(prefix)) &&
+        !(trailingNumber.test(text.slice(limit, limit + 2)) && !trailingNumber.test(suffix));
+    }
     const candidateAt = offset => {
       const limit = offset + quote.length;
       let left = 0, right = 0;
@@ -4405,11 +4519,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     if (Number.isInteger(anchor.start) && anchor.start >= start && anchor.start + quote.length <= end &&
         anchor.textHash === annotationTextHash(text) && text.slice(anchor.start, anchor.start + quote.length) === quote) {
+      if (measurement && requireContext && !matchesMeasurementContext(anchor.start)) return null;
       return candidateAt(anchor.start);
     }
     const hits = [];
     for (let offset = text.indexOf(quote, start); offset >= 0 && offset + quote.length <= end; offset = text.indexOf(quote, offset + 1)) {
-      hits.push(candidateAt(offset));
+      if (!measurement || matchesMeasurementContext(offset)) hits.push(candidateAt(offset));
     }
     const oldContext = prefix + quote + suffix;
     const previouslyRepeated = anchor.repeated ?? (oldContext.indexOf(quote, oldContext.indexOf(quote) + 1) >= 0);
@@ -4636,6 +4751,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toastTimer = setTimeout(() => { toast.hidden = true; }, 4200);
   }
   function changed() {
+    if (reviewReadOnly) return;
     dirty = true;
     revision++;
     syncFileButton();
@@ -5042,6 +5158,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function selectionChanged() {
+    if (reviewReadOnly) return;
     if (!composer.hidden) { floating.hidden = true; return; }
     const next = captureSelection();
     if (!next) { floating.hidden = true; picked = null; return; }
@@ -5056,6 +5173,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', () => { floating.hidden = true; }, { passive: true });
 
   function startComment() {
+    if (reviewReadOnly) { notify(reviewDataError); return; }
     if (rebindThreadId) { bindSelectionToThread(picked || captureSelection()); return; }
     if (pending) {
       openPanel(); composer.hidden = false; queueAnnotationLayout();
@@ -5234,6 +5352,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderThreads() {
+    if (reviewReadOnly) {
+      $('#review-count').textContent = '异常';
+      return;
+    }
     const local = state.threads.filter(t => belongsToTopic(t, currentTopic()));
     $('#review-count').textContent = String(state.threads.length);
     $('#review-chapter').textContent = '当前章节 ' + local.length;
@@ -5646,6 +5768,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setEditing(value) {
+    if (reviewReadOnly) return;
     editing = value;
     $('#review-add').disabled = !value;
     document.body.classList.toggle('review-editing', value);
@@ -5733,6 +5856,7 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const block of blocks) bindEditable(block);
 
   const registerBlock = block => {
+    if (block.closest('[data-rsi-render],[data-rsi-runtime]')) return;
     let id = block.dataset.reviewBlock;
     if (!id || byId.has(id) || duplicateIds.has(id)) id = 'item-' + uid();
     block.dataset.reviewBlock = id;
@@ -5775,7 +5899,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const shell of copy.querySelectorAll('.report-zoom-shell')) {
       shell.replaceWith(...[...shell.children].filter(c => !c.classList.contains('report-zoom-tools')));
     }
-    for (const runtime of copy.querySelectorAll('[data-rsi-runtime]')) runtime.remove();
+    clearReportRenderOutputs(copy);
     for (const chart of [copy, ...copy.querySelectorAll('.rsi-chart')]) {
       chart.classList?.remove('is-data-open', 'is-sorted');
     }
@@ -5800,12 +5924,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return copy;
   }
 
-  function buildCleanTOCList(readingRoot, doc) {
+  function rebuildSavedNavigation(readingRoot, doc) {
     const ol = doc.createElement('ol');
     for (const sheet of readingRoot.querySelectorAll(':scope > .sheet')) {
       const li = doc.createElement('li');
       const a = doc.createElement('a');
-      a.href = '#' + sheet.id;
+      a.href = '#' + encodeURIComponent(sheet.id);
       a.textContent = sheet.querySelector(':scope > .section-heading .heading-text')?.textContent.trim() || sheet.dataset.title || '';
       li.append(a);
       const topics = [...sheet.querySelectorAll(':scope > .topic')];
@@ -5814,7 +5938,7 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const topic of topics) {
           const subLi = doc.createElement('li');
           const subA = doc.createElement('a');
-          subA.href = '#' + topic.id;
+          subA.href = '#' + encodeURIComponent(topic.id);
           subA.textContent = topic.querySelector(':scope > .heading .heading-text')?.textContent.trim() || topic.dataset.title || '';
           subLi.append(subA);
           subOl.append(subLi);
@@ -5823,14 +5947,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       ol.append(li);
     }
-    return ol;
+    const first = ol.querySelector('a');
+    if (first) doc.querySelector('.site-brand').setAttribute('href', first.getAttribute('href'));
+    doc.querySelector('.sidebar nav').replaceChildren(ol);
   }
 
   function serialize(fileRevision) {
+    if (reviewReadOnly) throw new Error(reviewDataError);
     const clean = sourceDoc.cloneNode(true);
     const cleanReading = sanitizeAuthoredTree($('.reading'));
     clean.querySelector('.reading').replaceWith(cleanReading);
-    clean.querySelector('.sidebar nav').replaceChildren(buildCleanTOCList(cleanReading, clean));
+    rebuildSavedNavigation(cleanReading, clean);
 
     for (const id of ['font-size-select', 'line-height-select']) {
       for (const option of clean.getElementById(id).options) {
@@ -5859,6 +5986,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
   function downloadHTML() {
+    if (reviewReadOnly) { notify(reviewDataError); return; }
     if (activeComposition) { notify('请先完成当前中文输入，再导出副本。'); return; }
     try {
       const html = serialize(uid());
@@ -5868,6 +5996,13 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) { notify('无法生成文件：' + error.message); }
   }
   function authoredSnapshot(doc) {
+    // Compare the actual disk markup. Ignore only insignificant whitespace in
+    // output slots, never the source of another component or a static fallback.
+    for (const outlet of doc.querySelectorAll('main .reading [data-rsi-render]')) {
+      for (const child of [...outlet.childNodes]) {
+        if (child.nodeType === Node.TEXT_NODE && !child.textContent.trim()) child.remove();
+      }
+    }
     const serializer = new XMLSerializer();
     return [...doc.childNodes].map(node => node.nodeType === Node.ELEMENT_NODE ? node.outerHTML : serializer.serializeToString(node)).join('');
   }
@@ -5881,6 +6016,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const control = $('#review-connect');
     const save = $('#review-save');
     const disconnect = $('#review-disconnect');
+    if (reviewReadOnly) {
+      control.textContent = '只读';
+      control.title = status.textContent = reviewDataError;
+      $('#review-save-help').textContent = '当前可阅读和汇报，编辑、保存与导出已停用。';
+      for (const id of ['review-edit', 'review-toggle', 'review-save', 'review-download', 'review-blank']) {
+        const button = $('#' + id);
+        button.disabled = true;
+        button.title = reviewDataError;
+      }
+      return;
+    }
     const connected = !!fileHandle && !saveProblem;
     const busy = connecting || saveBusy;
     let label, message;
@@ -6029,7 +6175,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fileHandle && dirty) await writeBack();
   }
 
-  function saveHTML() { return fileHandle ? writeBack() : connectOriginal(); }
+  function saveHTML() {
+    if (reviewReadOnly) {
+      $('#review-save-menu').open = true;
+      notify(reviewDataError);
+      return;
+    }
+    return fileHandle ? writeBack() : connectOriginal();
+  }
   $('#review-connect').addEventListener('click', saveHTML);
   $('#review-save').addEventListener('click', saveHTML);
   $('#review-download').addEventListener('click', downloadHTML);
@@ -6096,7 +6249,8 @@ document.addEventListener('DOMContentLoaded', () => {
       rules: [
         '按 change 中的意见修改对应正文。先核对锚点、引文和上下文，有歧义时请求确认。',
         'keep 指定需保留的文字或结论。discuss 和 needsRelinking 需要人工确认，暂缓修改。',
-        '保留文件结构、离线资源、交互组件、批注数据和既有块 ID。修改后复核批注定位，按 threadId 说明处理结果。'
+        '保留文件结构、离线资源、交互组件、批注数据和既有块 ID。修改后复核批注定位，按 threadId 说明处理结果。',
+        '新增脚本绘制的图表时，给空的输出容器加 data-rsi-render，把输入数据、初始化脚本和需要批注的正文放在容器外。'
       ],
       ...groups
     };
@@ -6335,18 +6489,6 @@ document.addEventListener('DOMContentLoaded', () => {
     syncTabsBar(0);
   }
 
-  function revealComponentContent(block) {
-    for (let ancestor = block.parentElement; ancestor && ancestor.id !== 'document'; ancestor = ancestor.parentElement) {
-      if (ancestor.matches('details')) ancestor.open = true;
-      if (ancestor.classList?.contains('rsi-chart') && !ancestor.classList.contains('is-data-open')) {
-        ancestor.querySelector('.rsi-chart-toggle')?.click();
-        ancestor.classList.add('is-data-open');
-      }
-      if (!ancestor.hidden || !ancestor.matches('[role=tabpanel]')) continue;
-      document.getElementById(ancestor.getAttribute('aria-labelledby'))?.click();
-    }
-  }
-
   function hydrateChart(item) {
     const figure = item.querySelector('.rsi-chart') || item;
     const table = item.querySelector('table');
@@ -6387,12 +6529,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const valid = entries.filter(e => Number.isFinite(e.value) && e.value >= 0);
       const display = sortedDesc ? [...valid].sort((a, b) => b.value - a.value) : valid;
-      const max = Math.max(1, ...display.map(e => e.value));
+      const max = valid.reduce((largest, entry) => Math.max(largest, entry.value), 0);
       bars.replaceChildren(...display.map(({ label, value }) => {
         const row = element('div', 'rsi-chart-row');
         const track = element('span', 'rsi-chart-track');
         const bar = element('span', 'rsi-chart-bar');
-        bar.style.width = Math.max(value > 0 ? 2 : 0, 100 * (value / max)) + '%';
+        bar.style.width = (max > 0 ? (value / max) * 100 : 0) + '%';
         track.append(bar);
         row.append(element('span', 'rsi-chart-label', label), track, element('span', 'rsi-chart-value', String(value)));
         return row;
@@ -6904,7 +7046,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (footer) reading.append(footer);
 
-    clean.querySelector('.sidebar nav').replaceChildren(buildCleanTOCList(reading, clean));
+    rebuildSavedNavigation(reading, clean);
     for (const block of clean.querySelectorAll('[data-review-block]')) block.removeAttribute('data-review-block');
     clean.getElementById('rsi-review-data').textContent = '{"version":4,"preferences":{"viewMode":"list"},"threads":[]}';
     download('<!DOCTYPE html>\n' + clean.documentElement.outerHTML, '离线汇报-空白模板.html', 'text/html;charset=utf-8');
