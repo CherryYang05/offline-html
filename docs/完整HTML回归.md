@@ -1,6 +1,33 @@
 # 完整 HTML 的模板回归记录
 
-日期：2026-11-26。当前模板版本 `2026-11-26-v13`，完整 HTML 为 184,534 B，SHA-256 为 `ca26b28475f102543a73fcec249d05990b25942077a25bf83c51787f8a195a11`。此前版本的证据保留在下文。
+以下 v13 记录的日期为 2026-11-26，对应模板版本 `2026-11-26-v13`，完整 HTML 为 184,534 B，SHA-256 为 `ca26b28475f102543a73fcec249d05990b25942077a25bf83c51787f8a195a11`。此前版本的证据保留在下文。
+
+## 检查当前模板和实际交付文件
+
+在仓库根目录运行，参数可以是主模板、空白模板、AI 修改后的报告或从浏览器导出的副本。
+
+```sh
+python3 scripts/check_saved_report.py offline-report.html
+python3 scripts/check_saved_report.py 我的汇报.html
+```
+
+脚本按文件中的实际内容检查目录链接、正文块标识、批注及其锚点、媒体来源和编辑状态清理。正文经过改写或删除后，原引文、批注与回复可以继续保留，检查正常通过，无需预先修改批注 JSON。`anchor_notes` 记录静态对照结果。`original_block_missing` 表示原段落标识已不存在，`quote_changed` 表示该段仍在、原引文已更改，`previously_unlinked` 表示文件已记录此批注失联。这三种状态均可正常交付。批注 JSON 无法解析、正文标识重复或目录链接断开会导致检查失败。摘要中的哈希用于比对文件版本。
+
+当前自述演示包含六章、十三个小节和六条批注。它与下文 v6–v13 记录中的固定样例不同。要复核 v1 归档的指定文字、单条演示批注和两项组件，可显式运行：
+
+```sh
+python3 scripts/check_saved_report.py --legacy-fixture offline-report-v1.html
+```
+
+检查器自身的回归用例可运行 `python3 -B scripts/test_check_saved_report.py`。正文锚点和写回逻辑可分别运行 `node scripts/check_annotation_logic.mjs`、`node scripts/check_writeback.mjs`。浏览器交付路径使用 Playwright 和 Chromium，在已有环境中运行：
+
+```sh
+python3 scripts/check_review_roundtrip.py
+# 使用系统已安装的 Chromium 时可传入其实际路径
+python3 scripts/check_review_roundtrip.py --chromium /usr/bin/chromium
+```
+
+首次配置浏览器回归环境时，先安装 Python 的 `playwright` 包。若使用 Playwright 管理的浏览器，再运行 `python3 -m playwright install chromium`。本轮七组浏览器操作在本地文件上通过，覆盖图表比例、代码选区的保存与重开、损坏批注保护、数值引文重定位、汇报跳转、交互组件重开和整段删除后的讨论保留。删去示例段落后，原批注、引文和回复仍可查看，导出时保留线程 ID 和留言。原文件选择与授权由受控接口模拟，原生授权及投影距离下的可读性仍需在交付环境复核。
 
 ## v13 批注状态与菜单
 
@@ -61,7 +88,7 @@ RSI 迁移、导出与浏览器测试均在仓库外的临时副本执行。另�
 - Chrome 的本地打开探测确认 `file://` 提供安全上下文和文件选择 API。浏览器交互工具拦截了原生文件路径，**新版的 Finder 双击 → 选择原文件 → 授权 → 写回 → 关闭重开链路仍待验收**。临时磁盘回归和导出副本重开各自保留其覆盖边界。
 - 本轮未覆盖 Edge、Safari、Firefox、Windows 或移动实机。GIF 的真实多帧视觉播放、MP4 编解码及浏览器进程重启后的权限流程也待复测。
 
-从仓库根目录可运行以下只读模板检查与独立逻辑检查。写回测试只会创建、修改和清理临时文件。
+当轮在仓库根目录运行以下只读模板检查与独立逻辑检查。写回测试只会创建、修改和清理临时文件。
 
 ```sh
 python3 scripts/check_saved_report.py offline-report.html
@@ -78,9 +105,9 @@ v9 验收入口为[批注联动验收](批注联动验收.md)，设计见[批注
 
 v9 未重跑原文件授权写回；GIF 多帧与物理删除组件确认路径仍待验收。后文 v5–v8 记录为历史证据，不替代当前版本验收。
 
-## 测试对象与生成方式
+## 历史测试对象与生成方式
 
-`offline-report.html` 是唯一模板入口，预填背景与问题、概览、方案设计、验证与证据、讨论、总结六个主题，并包含双栏、折叠补充和一条“请保留”演示批注。需要从空内容开始时，通过文件菜单选择“创建空白模板”。仓库不再另设示例目录。
+当轮 `offline-report.html` 预填背景与问题、概览、方案设计、验证与证据、讨论、总结六个主题，并包含双栏、折叠补充和一条“请保留”演示批注。需要从空内容开始时，通过文件菜单选择“创建空白模板”。仓库不再另设示例目录。
 
 可复现入口为 [offline-report.html](../offline-report.html)，不是拆出的组件预览。历史截图由 v9 完整运行时及实际交互数据采集，展示目录、正文、工具栏和批注栏；详细生成方法与保存边界见[批注联动验收](批注联动验收.md)。历史 v8 记录保留在[批注侧栏交互验收](批注侧栏交互验收.md)。
 

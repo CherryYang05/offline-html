@@ -36,6 +36,24 @@ test('Changed paragraph does not trust a stale matching offset',()=>{
  const a={quote:'甲',start:1,end:2,prefix:'右',suffix:'二',textHash:hash('右甲二')};
  assert.equal(locate('左甲一，右甲二',a).start,5);
 });
+test('An externally edited measurement must still describe the same metric', () => {
+  const before = '基线方案的延迟为 20 ms，优化方案的延迟为 15 ms。';
+  const value = '20 ms';
+  const start = before.indexOf(value);
+  const selected = anchor(before, start, start + value.length);
+  assert.equal(locate('基线方案的延迟为 18 ms，优化方案的延迟为 20 ms。', selected), null);
+  const shifted = '第一轮实验中，' + before.replace('15 ms', '13 ms');
+  assert.equal(locate(shifted, selected).start, shifted.indexOf(value));
+});
+test('A measurement cannot link to an unrelated equal cell or a longer number', () => {
+  const cell = anchor('20', 0, 2);
+  assert.equal(locate('20', cell).start, 0);
+  assert.equal(locate('20', cell, { requireContext: true }), null);
+  const selected = anchor('20 ms 延迟。', 0, 2);
+  assert.equal(locate('120 ms 延迟。', selected), null);
+  assert.equal(locate('0.20 ms 延迟。', selected), null);
+  assert.equal(locate('−20 ms 延迟。', selected), null);
+});
 test('Insertion before a quote shifts its offset',()=>{
  const a=anchor('abc DEF ghi',4,7);shift(a,'abc DEF ghi','新增abc DEF ghi');assert.equal(a.start,6);assert.equal(a.quote,'DEF');
 });
