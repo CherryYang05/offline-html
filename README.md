@@ -2,7 +2,12 @@
 
 可编辑、可批注的单文件离线汇报模板，用于展示文档、表格、媒体和交互组件。
 
-下载 [offline-report.html](offline-report.html)，用桌面浏览器打开。主文件用六章、十三个小节演示阅读、汇报、图表和批注，其中有六条示例讨论。制作自己的报告时，从文件菜单选择「创建空白模板」。`offline-report-v1.html` 和 `offline-report-v2.html` 为归档版本。
+下载 [offline-report.html](offline-report.html)，用桌面浏览器打开。主文件用六章、十三个小节演示阅读、汇报、图表和批注，其中有六条示例讨论。制作自己的报告时，从文件菜单选择「创建空白模板」。
+
+其他文件说明：
+- [offline-report-v2.html](offline-report-v2.html)：保留归档版（暖米色背景与深黑正文配色参考）。
+- [experiments/offline-report-editorial.html](experiments/offline-report-editorial.html)：样式与主题拓展实验版（去灰条极简组件、开头无框出处与摘要、支持「暖米墨黑 / 清雾松绿」双主题切换）。
+- [experiments/hero-abstract-compare.html](experiments/hero-abstract-compare.html)：文档开头摘要与出处样式的 4 方向静态对比页。
 
 - 点击「汇报模式」按主题讲解。阅读与汇报都可点击「编辑正文」修改原文或插入组件。
 - 选中文字后，用浮动按钮或 Ctrl／⌘ + Alt + M 批注。桌面可切换「集中列表」和「随正文排列」，两种排列都支持按当前章节或全文查阅。批注直接填写意图和内容，解决与删除在卡片上操作。侧栏「导出」提供 Markdown 清单和 AI 修订指令 JSON。

@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文档开头摘要与出处 UI 方案精修（4 种高阶方向对比）</title>
+<style>
+:root {
+  --bg-canvas: #F5F6F7;
+  --bg-paper: #FFFFFF;
+  --bg-subtle: #F7FAFA;
+  --bg-muted: #EEF3F2;
+  --bg-hover: #EFF3F2;
+
+  --ink-strong: #233139;
+  --ink-body: #3E4B52;
+  --ink-secondary: #5A6870;
+  --ink-muted: #64727A;
+  --ink-faint: #8C99A0;
+
+  --border-hairline: #E2E8EB;
+  --border-default: #D5DFE3;
+  --border-strong: #B4C3CA;
+
+  --accent: #2C695D;
+  --accent-hover: #23584D;
+  --accent-soft: #EAF0EC;
+  --accent-border: #B4CFC1;
+
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-sheet: 6px;
+  --radius-pill: 999px;
+
+  --shadow-sheet: 0 2px 12px rgba(38, 57, 67, 0.04), 0 1px 2px rgba(38, 57, 67, 0.025);
+  --motion-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+
+  --reader-size: 16px;
+  --reader-leading: 1.65;
+  --sheet-max: 880px;
+
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--ink-body);
+  font-size: var(--reader-size);
+  line-height: var(--reader-leading);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.page-wide {
+  --sheet-max: clamp(1040px, 82vw, 1360px);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 3px;
+  transition: color var(--motion-fast), text-decoration-color var(--motion-fast);
+}
+a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+/* Topbar */
+.demo-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 54px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.demo-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-brand strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  letter-spacing: -0.015em;
+}
+
+.demo-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  background: var(--bg-muted);
+  border-radius: var(--radius-md);
+}
+
+.seg-group button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.seg-group button:hover { color: var(--ink-strong); }
+.seg-group button[aria-pressed="true"] {
+  background: var(--bg-paper);
+  color: var(--ink-strong);
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(35, 49, 57, 0.08);
+}
+
+/* Stage */
+.stage {
+  padding: 24px 20px 80px;
+  display: grid;
+  gap: 36px;
+}
+
+.variant-wrap {
+  width: min(100%, var(--sheet-max));
+  margin: 0 auto;
+}
+
+.variant-banner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px 2px;
+}
+
+.variant-banner strong {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.variant-banner span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.reading {
+  width: 100%;
+  padding: 46px 56px 54px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+
+/* Shared Title */
+.doc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+}
+
+.doc-kicker .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.doc-kicker .date {
+  color: var(--ink-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-main-title {
+  margin: 0;
+  font-size: calc(var(--reader-size) * 1.9);
+  font-weight: 750;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  color: var(--ink-strong);
+}
+
+/* ==========================================================================
+   方向 1（D）：学术期刊风 — 顶部细线元信息栏 + 瑞士杂志式左右两栏摘要（零盒子感）
+   ========================================================================== */
+.hero-d {
+  margin: 0 0 50px;
+}
+
+.hero-d .doc-main-title {
+  margin-bottom: 22px;
+}
+
+.hero-d .meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, auto));
+  justify-content: start;
+  gap: 12px 32px;
+  padding: 13px 0;
+  margin-bottom: 24px;
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.hero-d .meta-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hero-d .meta-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.hero-d .meta-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-strong);
+  line-height: 1.45;
+}
+
+.hero-d .abstract-split {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.hero-d .abstract-side {
+  padding-top: 3px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.hero-d .abstract-content p {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--ink-body);
+}
+
+.hero-d .abstract-content p:last-child { margin-bottom: 0; }
+
+.hero-d .abstract-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+
+.hero-d .abstract-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+.hero-d .abstract-list li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--accent-border);
+  font-weight: 600;
+}
+
+.hero-d .abstract-list strong {
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   方向 2（E）：一体化导读卡 — 摘要正文 + 底部独立出处条（信息收拢最整洁）
+   ========================================================================== */
+.hero-e {
+  margin: 0 0 48px;
+}
+
+.hero-e .doc-main-title {
+  margin-bottom: 22px;
+}
+
+.hero-e .frontmatter-card {
+  border: 1px solid #DCE7E3;
+  border-radius: var(--radius-lg);
+  background: #FAFDFC;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(44, 105, 93, 0.035);
+}
+
+.hero-e .fm-body {
+  padding: 20px 24px 18px;
+}
+
+.hero-e .fm-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.hero-e .fm-body p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-body);
+}
+
+.hero-e .fm-body p:last-child { margin-bottom: 0; }
+
+.hero-e .fm-points {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.hero-e .fm-points li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-body);
+}
+
+.hero-e .fm-points li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0.64em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.65;
+}
+
+.hero-e .fm-points strong {
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+.hero-e .fm-source-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 24px;
+  background: #F1F6F4;
+  border-top: 1px solid #E1EBE7;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.hero-e .fm-source-foot svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.hero-e .fm-source-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-e .fm-source-sep {
+  color: var(--ink-faint);
+}
+
+/* ==========================================================================
+   方向 3（F）：现代出版物纯排版流 — 自然句出处 + 28px 松绿短标尺 + 导语大字摘要
+   ========================================================================== */
+.hero-f {
+  margin: 0 0 52px;
+}
+
+.hero-f .doc-main-title {
+  margin-bottom: 12px;
+}
+
+.hero-f .byline {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.hero-f .byline .sep {
+  margin: 0 7px;
+  color: var(--border-strong);
+}
+
+.hero-f .short-rule {
+  width: 32px;
+  height: 2px;
+  margin: 22px 0 20px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.72;
+}
+
+.hero-f .lead-prose {
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: var(--ink-strong);
+  font-weight: 430;
+}
+
+.hero-f .lead-prose:last-child { margin-bottom: 0; }
+
+.hero-f .tldr-rows {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.hero-f .tldr-rows li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+.hero-f .tldr-no {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-f .tldr-rows strong {
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   方向 4（G）：精装白卡要点清单 — 纯白轻浮卡 + 细线编号要点（Stripe Press / Craft 风）
+   ========================================================================== */
+.hero-g {
+  margin: 0 0 48px;
+}
+
+.hero-g .doc-main-title {
+  margin-bottom: 12px;
+}
+
+.hero-g .citation-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.hero-g .citation-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-g .digest-card {
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 10px rgba(35, 49, 57, 0.04);
+  overflow: hidden;
+}
+
+.hero-g .digest-summary {
+  padding: 20px 24px;
+}
+
+.hero-g .digest-summary p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--ink-body);
+}
+
+.hero-g .digest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border-hairline);
+  background: #FAFBFB;
+}
+
+.hero-g .digest-item {
+  padding: 14px 18px 16px;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.hero-g .digest-item:last-child { border-right: 0; }
+
+.hero-g .digest-num {
+  display: block;
+  margin-bottom: 5px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hero-g .digest-item strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-strong);
+  line-height: 1.4;
+}
+
+.hero-g .digest-item span {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Authentic Chapter 1 Body (exact offline-report.html styling)
+   ========================================================================== */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 24px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: calc(var(--reader-size) * 1.68);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+  line-height: 1.3;
+}
+
+.section-number {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.heading { margin: 0 0 14px; }
+
+.topic-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: calc(var(--reader-size) * 1.28);
+  font-weight: 650;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  color: var(--ink-strong);
+}
+
+.chapter-no {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.reading > section p {
+  margin: 0 0 15px;
+  color: var(--ink-body);
+}
+
+.lead-conclusion {
+  font-size: calc(var(--reader-size) * 1.04);
+  font-weight: 560;
+  color: var(--ink-strong);
+  padding: 14px 18px;
+  background: #F5F8F6;
+  border: 1px solid #E0E9E4;
+  border-left: 3px solid #5C9180;
+  border-radius: var(--radius-md);
+  margin: 0 0 18px;
+}
+
+.rsi-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+}
+
+.rsi-column {
+  padding: 16px 20px;
+  background: #F7FAFA;
+  border: 1px solid #E1EAE8;
+  border-left: 3px solid #3D7768;
+  border-radius: var(--radius-md);
+}
+
+.rsi-column:nth-child(2n) {
+  background: #F6F9FB;
+  border-color: #DFE7ED;
+  border-left-color: #4F8199;
+}
+
+.rsi-column h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink-strong);
+}
+
+.rsi-column p {
+  margin: 0 !important;
+  font-size: 15px;
+}
+</style>
+</head>
+<body>
+
+<header class="demo-topbar">
+  <div class="demo-brand">
+    <strong>开头摘要与出处 · 4 种进阶方向对比</strong>
+  </div>
+  <div class="demo-controls">
+    <div class="seg-group" id="view-switch">
+      <button type="button" data-view="single" aria-pressed="true">单页沉浸切换</button>
+      <button type="button" data-view="all" aria-pressed="false">四联竖排对比</button>
+    </div>
+    <div class="seg-group" id="style-switch">
+      <button type="button" data-style="d" aria-pressed="true">1 · 学术期刊双栏</button>
+      <button type="button" data-style="e" aria-pressed="false">2 · 一体化导读卡</button>
+      <button type="button" data-style="f" aria-pressed="false">3 · 纯排版出版流</button>
+      <button type="button" data-style="g" aria-pressed="false">4 · 轻浮白卡三栏要点</button>
+    </div>
+    <div class="seg-group" id="content-switch">
+      <button type="button" data-content="translated" aria-pressed="true">译文精读（含出处+要点）</button>
+      <button type="button" data-content="original" aria-pressed="false">原创总结（仅摘要）</button>
+    </div>
+    <div class="seg-group" id="width-switch">
+      <button type="button" data-width="standard" aria-pressed="true">标准</button>
+      <button type="button" data-width="wide" aria-pressed="false">宽屏</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<script>
+const BODY_HTML = `
+  <section class="sheet">
+    <div class="section-heading">
+      <h2 class="section-title"><span class="section-number">1</span> <span>构建高效智能体的核心原则</span></h2>
+    </div>
+    <div class="topic">
+      <div class="heading">
+        <h3 class="topic-title"><span class="chapter-no">1.1</span> <span>为什么最成功的实现往往结构简单</span></h3>
+      </div>
+      <p class="lead-conclusion">优先寻找最简单的可行方案，仅在明确提升效果时才引入多步自治复杂度。</p>
+      <p>在实际生产环境中，团队常常一开始就堆叠复杂的编排框架，反而掩盖了底层提示词与工具接口的真实瓶颈。下方展示正文中的双栏组件，方便你直观判断开头「摘要区」与正文「提示框 / 双栏」之间的层次关系：</p>
+      <div class="rsi-columns">
+        <div class="rsi-column">
+          <h4>工作流（Workflows）</h4>
+          <p>由确定性代码编排模型与工具调用路径，适合步骤清晰、追求稳定与可预测性的任务。</p>
+        </div>
+        <div class="rsi-column">
+          <h4>智能体（Agents）</h4>
+          <p>由模型自主决定执行步骤与工具选择，适合开放式探索、难以提前穷举路径的问题。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+`;
+
+const DATA = {
+  translated: {
+    tag: '译文精读',
+    date: '2026-12',
+    title: '构建高效智能体（Building Effective Agents）精读与译注',
+    sourceTitle: 'Building Effective Agents',
+    sourceUrl: 'https://www.anthropic.com/engineering/building-effective-agents',
+    sourceOrg: 'Anthropic Engineering',
+    authors: 'Erik Schluntz, Barry Zhang',
+    summary: '本文翻译并整理自 Anthropic 工程团队的实践总结：生产级 LLM 应用并不依赖厚重框架，而取决于清晰区分「工作流」与「智能体」，并围绕工具接口（ACI）做扎实打磨。',
+    points: [
+      { title: '渐进增加复杂度', body: '先用单次增强调用与固定工作流验证收益，再按需升级为自治循环。' },
+      { title: '五类高频编排模式', body: '提示链、路由分发、并行化、编排器-执行器、评估-优化闭环。' },
+      { title: '工具设计同等重要', body: '清晰的工具文档、防错参数和可读反馈，往往比反复调提示词更有效。' }
+    ]
+  },
+  original: {
+    tag: '研究复盘',
+    date: '2026-12-01',
+    title: '离线 HTML 汇报模板：架构复盘与下阶段演进总结',
+    sourceTitle: '',
+    sourceUrl: '',
+    sourceOrg: '内部技术沉淀',
+    authors: '项目组整理',
+    summary: '本文总结了单文件离线汇报模板在阅读排版、组件交互与选区批注上的核心设计取舍：正文与批注 JSON 分离存储于同一 HTML 内，支持 AI 生成初稿、人工原位精修与安全写回原文件，无需任何后端或网络依赖。',
+    points: []
+  }
+};
+
+function renderHeroD(d) {
+  const cells = d.sourceTitle ? `
+    <div class="meta-cell"><span class="meta-label">原文</span><span class="meta-value"><a href="${d.sourceUrl}" target="_blank" rel="noopener noreferrer">${d.sourceTitle} ↗</a></span></div>
+    <div class="meta-cell"><span class="meta-label">来源</span><span class="meta-value">${d.sourceOrg}</span></div>
+    <div class="meta-cell"><span class="meta-label">原作者</span><span class="meta-value">${d.authors}</span></div>
+    <div class="meta-cell"><span class="meta-label">整理时间</span><span class="meta-value">${d.date}</span></div>
+  ` : `
+    <div class="meta-cell"><span class="meta-label">文档类型</span><span class="meta-value">${d.sourceOrg}</span></div>
+    <div class="meta-cell"><span class="meta-label">整理</span><span class="meta-value">${d.authors}</span></div>
+    <div class="meta-cell"><span class="meta-label">日期</span><span class="meta-value">${d.date}</span></div>
+  `;
+  const list = d.points.length ? `<ul class="abstract-list">${d.points.map(p => `<li><strong>${p.title}：</strong>${p.body}</li>`).join('')}</ul>` : '';
+  return `
+    <header class="hero-d">
+      <p class="doc-kicker"><span class="dot"></span>${d.tag}</p>
+      <h1 class="doc-main-title">${d.title}</h1>
+      <div class="meta-grid">${cells}</div>
+      <div class="abstract-split">
+        <div class="abstract-side">全文摘要</div>
+        <div class="abstract-content">
+          <p>${d.summary}</p>
+          ${list}
+        </div>
+      </div>
+    </header>
+  `;
+}
+
+function renderHeroE(d) {
+  const list = d.points.length ? `<ul class="fm-points">${d.points.map(p => `<li><strong>${p.title}：</strong>${p.body}</li>`).join('')}</ul>` : '';
+  const foot = d.sourceTitle ? `
+    <span class="fm-source-lead">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>译自 <a href="${d.sourceUrl}" target="_blank" rel="noopener noreferrer">${d.sourceTitle} ↗</a></span>
+    </span>
+    <span class="fm-source-sep">·</span>
+    <span>${d.sourceOrg}</span>
+    <span class="fm-source-sep">·</span>
+    <span>${d.authors}</span>
+    <span class="fm-source-sep">·</span>
+    <span>${d.date}</span>
+  ` : `
+    <span class="fm-source-lead">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      <span>${d.sourceOrg} · ${d.authors} · ${d.date}</span>
+    </span>
+  `;
+  return `
+    <header class="hero-e">
+      <p class="doc-kicker"><span class="dot"></span>${d.tag}</p>
+      <h1 class="doc-main-title">${d.title}</h1>
+      <section class="frontmatter-card" aria-label="摘要与出处">
+        <div class="fm-body">
+          <span class="fm-tag">摘要</span>
+          <p>${d.summary}</p>
+          ${list}
+        </div>
+        <div class="fm-source-foot">${foot}</div>
+      </section>
+    </header>
+  `;
+}
+
+function renderHeroF(d) {
+  const byline = d.sourceTitle
+    ? `译自 ${d.sourceOrg}《<a href="${d.sourceUrl}" target="_blank" rel="noopener noreferrer">${d.sourceTitle} ↗</a>》<span class="sep">·</span>原作者 ${d.authors}<span class="sep">·</span>${d.date}`
+    : `${d.sourceOrg}<span class="sep">·</span>${d.authors}<span class="sep">·</span>${d.date}`;
+  const list = d.points.length
+    ? `<ol class="tldr-rows">${d.points.map((p, i) => `<li><span class="tldr-no">0${i + 1}</span><span><strong>${p.title}：</strong>${p.body}</span></li>`).join('')}</ol>`
+    : '';
+  return `
+    <header class="hero-f">
+      <p class="doc-kicker"><span class="dot"></span>${d.tag}</p>
+      <h1 class="doc-main-title">${d.title}</h1>
+      <p class="byline">${byline}</p>
+      <div class="short-rule" aria-hidden="true"></div>
+      <p class="lead-prose">${d.summary}</p>
+      ${list}
+    </header>
+  `;
+}
+
+function renderHeroG(d) {
+  const citation = d.sourceTitle
+    ? `<span class="citation-pill">${d.tag}</span><span>译自 ${d.sourceOrg}</span><span>·</span><a href="${d.sourceUrl}" target="_blank" rel="noopener noreferrer">${d.sourceTitle} ↗</a><span>·</span><span>${d.authors}</span>`
+    : `<span class="citation-pill">${d.tag}</span><span>${d.sourceOrg}</span><span>·</span><span>${d.authors}</span><span>·</span><span>${d.date}</span>`;
+  const grid = d.points.length
+    ? `<div class="digest-grid">${d.points.map((p, i) => `<div class="digest-item"><span class="digest-num">0${i + 1}</span><strong>${p.title}</strong><span>${p.body}</span></div>`).join('')}</div>`
+    : '';
+  return `
+    <header class="hero-g">
+      <h1 class="doc-main-title">${d.title}</h1>
+      <div class="citation-line">${citation}</div>
+      <section class="digest-card" aria-label="全文导读">
+        <div class="digest-summary"><p>${d.summary}</p></div>
+        ${grid}
+      </section>
+    </header>
+  `;
+}
+
+const VARIANTS = [
+  { id: 'd', title: '方向 1 · 学术期刊双栏（Distill / Anthropic Research 风）', desc: '上下极细线规整收纳元信息列，下方瑞士杂志式左右排摘要，零盒子感且极具论文质感', render: renderHeroD },
+  { id: 'e', title: '方向 2 · 一体化导读卡（摘要 + 底部出处条）', desc: '把摘要正文和底部出处合为一张轻透松绿微光卡，避免标题下堆出三层零散元素', render: renderHeroE },
+  { id: 'f', title: '方向 3 · 现代出版物纯排版流（Linear / 独立刊物风）', desc: '零卡片零边框，自然句交代出处 + 32px 松绿短标尺 + 导语大字摘要与编号要点', render: renderHeroF },
+  { id: 'g', title: '方向 4 · 轻浮白卡三栏要点（Stripe Press / Craft 风）', desc: '纯白微阴影卡片承载总述，底部三列横向编号要点一眼扫完核心结论', render: renderHeroG }
+];
+
+let viewMode = 'single';
+let activeStyle = 'd';
+let contentKey = 'translated';
+
+const stage = document.getElementById('stage');
+const styleSwitch = document.getElementById('style-switch');
+
+function render() {
+  const list = viewMode === 'all' ? VARIANTS : VARIANTS.filter(v => v.id === activeStyle);
+  const d = DATA[contentKey];
+  styleSwitch.hidden = viewMode === 'all';
+  stage.innerHTML = list.map(v => `
+    <div class="variant-wrap">
+      <div class="variant-banner">
+        <strong>${v.title}</strong>
+        <span>${v.desc}</span>
+      </div>
+      <article class="reading">
+        ${v.render(d)}
+        ${BODY_HTML}
+      </article>
+    </div>
+  `).join('');
+}
+
+function bindGroup(id, onSelect) {
+  const group = document.getElementById(id);
+  const buttons = [...group.querySelectorAll('button')];
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    onSelect(btn);
+  }));
+}
+
+bindGroup('view-switch', btn => { viewMode = btn.dataset.view; render(); });
+bindGroup('style-switch', btn => { activeStyle = btn.dataset.style; render(); });
+bindGroup('content-switch', btn => { contentKey = btn.dataset.content; render(); });
+bindGroup('width-switch', btn => { document.body.classList.toggle('page-wide', btn.dataset.width === 'wide'); });
+
+render();
+</script>
+</body>
+</html>
