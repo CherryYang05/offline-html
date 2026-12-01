@@ -178,7 +178,8 @@ def deleted_paragraph(browser, folder, html):
     messages = [message["text"] for message in thread["messages"]]
 
     with open_report(browser, folder / "deleted-paragraph.html", edited) as page:
-        expect(page.locator("#review-count")).to_have_text(str(len(threads)))
+        pending_count = sum(1 for item in threads if not item.get("resolved"))
+        expect(page.locator("#review-count")).to_have_text(str(pending_count))
         expect(page.locator("#review-edit")).to_be_enabled()
         page.locator("#review-toggle").click()
         card = page.locator(f'#review-thread-{thread["id"]}')

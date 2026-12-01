@@ -29,13 +29,16 @@
   --ink-strong: #233139;
   --ink-body: #3E4B52;
   --ink-secondary: #5A6870;
-  --ink-muted: #6C7880;
-  --ink-faint: #98A4AA;
+  --ink-muted: #64727A;
+  --ink-faint: #8C99A0;
+  --toc-num-ink: #64727A;
+  --resolved-ink: #56646C;
 
   /* Clean Cool Hairlines & Borders */
   --border-hairline: #E2E8EB;
   --border-default: #D5DFE3;
-  --border-strong: #BCC9CF;
+  --border-input: #C4D0D6;
+  --border-strong: #B4C3CA;
 
   /* Editorial Emerald-Pine Accent (Reference Palette) */
   --accent: #2C695D;
@@ -43,6 +46,10 @@
   --accent-soft: #EAF0EC;
   --accent-medium: #D5E6DF;
   --accent-border: #B4CFC1;
+  --accent-wash-hover: rgba(44, 105, 93, 0.05);
+  --accent-wash-focus: rgba(44, 105, 93, 0.075);
+  --accent-ring: rgba(44, 105, 93, 0.18);
+  --accent-selection: rgba(44, 105, 93, 0.18);
 
   /* Semantic Review & File States */
   --change-ink: #9A5518;
@@ -72,10 +79,10 @@
   --panel-gap: 16px;
   --nav-width: 280px;
   --review-width: 344px;
-  --sheet-max: clamp(960px, 78vw, 1380px);
+  --sheet-max: 880px;
   --slide-max: clamp(1000px, 80vw, 1440px);
   --reader-size: 16px;
-  --reader-leading: 1.62;
+  --reader-leading: 1.65;
 
   /* Refined Architectural Corner Scale */
   --radius-xs: 3px;
@@ -231,7 +238,7 @@ button svg, summary svg {
   min-width: 0;
   height: 30px;
   padding: 0 26px 0 9px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   background: var(--bg-paper);
   color: var(--ink-body);
@@ -496,6 +503,10 @@ body.presenting .present-progress-track {
   border-radius: var(--radius-sm);
 }
 
+.type-segmented.is-two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .type-segmented button {
   min-height: 28px;
   height: 28px;
@@ -520,43 +531,74 @@ body.presenting .present-progress-track {
   display: none;
 }
 
-/* Compact Topbar Paging (Presentation Mode) */
+/* Refined Topbar Paging Stepper (Presentation Mode) */
 .paging {
   display: none;
   align-items: center;
-  height: 34px;
-  padding: 2px;
+  height: 32px;
+  padding: 3px;
   gap: 2px;
-  background: var(--bg-paper);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
+  background: #F1F5F5;
+  border: 1px solid rgba(35, 49, 57, 0.055);
+  border-radius: var(--radius-md);
 }
 
 .topbar .paging > button {
-  height: 28px;
-  min-height: 28px;
-  padding: 0 8px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 12.5px;
+}
+
+.topbar .paging > button svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.9;
 }
 
 .topbar .paging > button:hover:not(:disabled) {
-  background: var(--bg-muted);
+  background: var(--bg-paper);
   color: var(--ink-strong);
+  box-shadow: 0 1px 2px rgba(35, 49, 57, 0.08);
+}
+
+.topbar .paging > button:disabled {
+  opacity: 0.3;
 }
 
 .progress {
-  min-width: 48px;
-  padding: 0 6px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  padding: 0 5px;
   text-align: center;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: inherit;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-strong);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: var(--ink-strong);
+}
+
+.progress-current {
+  font-weight: 650;
+  color: var(--ink-strong);
+}
+
+.progress-sep {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+.progress-total {
+  font-weight: 500;
+  color: var(--ink-muted);
 }
 
 /* Review, Edit & File Controls */
@@ -599,6 +641,11 @@ body.presenting .present-progress-track {
   font-size: 11px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+
+#review-count[data-all-done="true"] {
+  background: var(--keep-bg);
+  color: var(--keep-ink);
 }
 
 .topbar #review-toggle[aria-expanded="true"] #review-count {
@@ -824,7 +871,7 @@ body.presenting .present-progress-track {
 }
 
 .rail-heading {
-  padding: 14px 16px 11px;
+  padding: 13px 14px 12px 16px;
   border-bottom: 1px solid #EDF0F2;
   display: flex;
   flex-direction: column;
@@ -839,30 +886,27 @@ body.presenting .present-progress-track {
 }
 
 .rail-heading strong {
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 650;
   letter-spacing: -0.01em;
   color: var(--ink-strong);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 .rail-heading .rail-subtitle,
 .rail-heading > span {
-  font-size: 12px;
-  font-weight: 450;
-  color: var(--ink-muted);
-  line-height: 1.4;
+  display: none;
 }
 
 .toc-fold-btn {
-  min-height: 22px;
-  height: 22px;
-  padding: 0 6px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 8px;
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
   color: var(--ink-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 .toc-fold-btn:hover {
@@ -876,7 +920,7 @@ body.presenting .present-progress-track {
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #D4DEDB transparent;
-  padding: 9px 9px 12px;
+  padding: 10px 9px 14px;
 }
 
 .sidebar nav ol {
@@ -894,11 +938,11 @@ body.presenting .present-progress-track {
   display: flex;
   align-items: baseline;
   gap: 7px;
-  padding: 5px 8px;
-  border-radius: 3px;
+  padding: 6px 8px 6px 10px;
+  border-radius: var(--radius-sm);
   color: var(--ink-secondary);
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.45;
   transition: background-color var(--motion-fast), color var(--motion-fast);
 }
 
@@ -909,17 +953,29 @@ body.presenting .present-progress-track {
 
 .sidebar nav a.active {
   background: var(--accent-soft);
-  color: #345A4B;
+  color: var(--accent);
   font-weight: 600;
+}
+
+.sidebar nav a.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .sidebar .toc-number {
   flex: 0 0 auto;
+  min-width: 1.15em;
   font-family: inherit;
-  font-size: inherit;
-  font-weight: 500;
+  font-size: 0.92em;
+  font-weight: 550;
   line-height: inherit;
-  color: #8A959A;
+  color: var(--toc-num-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -942,8 +998,8 @@ body.presenting .present-progress-track {
 .sidebar nav .toc-group > summary {
   list-style: none;
   position: relative;
-  padding-right: 18px;
-  border-radius: 3px;
+  padding-right: 20px;
+  border-radius: var(--radius-sm);
 }
 
 .sidebar nav .toc-group > summary::-webkit-details-marker { display: none; }
@@ -953,10 +1009,10 @@ body.presenting .present-progress-track {
 }
 
 .sidebar nav .toc-group > summary a {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
-  padding: 5px 8px;
-  color: #35464C;
+  padding: 6px 6px 6px 10px;
+  color: var(--ink-strong);
 }
 
 .sidebar nav .toc-group > summary a:hover {
@@ -971,11 +1027,11 @@ body.presenting .present-progress-track {
 .sidebar nav .toc-group > summary::after {
   content: "";
   position: absolute;
-  right: 7px;
+  right: 8px;
   top: 50%;
   width: 5px;
   height: 5px;
-  border: solid #8B989E;
+  border: solid var(--ink-muted);
   border-width: 0 1.4px 1.4px 0;
   transform: translateY(-50%) rotate(-45deg);
   transition: transform var(--motion-fast);
@@ -986,25 +1042,26 @@ body.presenting .present-progress-track {
 }
 
 .sidebar nav .toc-group > ol {
-  margin: 2px 0 6px 8px;
-  padding-left: 6px;
+  margin: 2px 0 6px 10px;
+  padding-left: 7px;
   border-left: 1px solid #E6ECE9;
 }
 
 .sidebar nav ol ol li {
-  margin: 0;
+  margin: 1px 0;
 }
 
 .sidebar nav ol ol a {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 450;
-  line-height: 1.4;
-  padding: 4px 7px;
+  line-height: 1.45;
+  padding: 5px 8px 5px 10px;
 }
 
 .sidebar nav ol ol .toc-number {
-  font-size: inherit;
-  font-weight: 450;
+  min-width: 1.9em;
+  font-size: 0.92em;
+  font-weight: 500;
 }
 
 .rail-bottom {
@@ -1052,11 +1109,16 @@ body.presenting .present-progress-track {
 .reading {
   width: min(100%, var(--sheet-max));
   margin: 0 auto;
-  padding: 44px 52px 52px;
+  padding: 44px 56px 52px;
   background: var(--bg-paper);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sheet);
   box-shadow: var(--shadow-sheet);
+  transition: width var(--motion-panel), max-width var(--motion-panel);
+}
+
+body.page-wide {
+  --sheet-max: clamp(1040px, 82vw, 1400px);
 }
 
 /* Editorial Hero Header (Reading Mode) */
@@ -1121,12 +1183,18 @@ body.presenting .present-progress-track {
 
 /* Level-1 Chapter Heading — Prominent Authoritative H2 */
 body .reading .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0 0 22px;
   padding: 0 0 12px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
 body .reading .section-title {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -1136,6 +1204,46 @@ body .reading .section-title {
   letter-spacing: -0.02em;
   color: var(--ink-strong);
   line-height: 1.3;
+}
+
+.section-author-tools {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  opacity: 0.35;
+  transition: opacity var(--motion-fast);
+}
+
+.review-editing .section-author-tools {
+  display: inline-flex;
+}
+
+.review-editing .sheet:hover .section-author-tools,
+.review-editing .sheet:focus-within .section-author-tools {
+  opacity: 1;
+}
+
+.section-author-tools button {
+  min-height: 26px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  border-radius: var(--radius-xs);
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+}
+
+.section-author-tools .chapter-delete-btn {
+  color: var(--danger-ink);
+  border-color: var(--danger-border);
+  background: var(--bg-paper);
+}
+
+.section-author-tools .chapter-delete-btn:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
 }
 
 body .reading .section-number {
@@ -1188,7 +1296,7 @@ body .reading .heading .chapter-no:empty { display: none; }
 body .reading .heading .heading-text { flex: 1; min-width: 0; }
 
 /* Body Typography */
-h1, h2, h3, h4 {
+h1, h2, h3, h4, h5 {
   color: var(--ink-strong);
   font-weight: 650;
   line-height: 1.36;
@@ -1197,12 +1305,17 @@ h1, h2, h3, h4 {
 }
 
 .reading :where(h3:not(.topic-title):not(.section-title)) {
-  font-size: calc(var(--reader-size) * 1.12);
+  font-size: calc(var(--reader-size) * 1.14);
   margin: 22px 0 10px;
 }
 
 .reading :where(h4:not(.topic-title):not(.section-title)) {
-  font-size: calc(var(--reader-size) * 1.02);
+  font-size: calc(var(--reader-size) * 1.1);
+  margin: 20px 0 8px;
+}
+
+.reading :where(h5:not(.topic-title):not(.section-title)) {
+  font-size: calc(var(--reader-size) * 1.01);
   margin: 16px 0 6px;
 }
 
@@ -1588,21 +1701,41 @@ body.presenting .reading .topic.current > .heading .topic-title {
   background: var(--accent);
 }
 
-.rsi-tab-add {
+.rsi-tab-tools {
   display: none;
+  align-items: center;
+  gap: 4px;
   margin-left: auto;
   margin-bottom: 4px;
+}
+
+.review-editing .rsi-tab-tools {
+  display: inline-flex;
+}
+
+.rsi-tab-add,
+.rsi-tab-del {
   min-height: 26px;
   height: 26px;
   padding: 0 9px;
   font-size: 12px;
-  color: var(--accent);
-  border-color: var(--accent-border);
   background: var(--bg-paper);
 }
 
-.review-editing .rsi-tab-add {
-  display: inline-flex;
+.rsi-tab-add {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.rsi-tab-del {
+  color: var(--danger-ink);
+  border-color: var(--danger-border);
+}
+
+.rsi-tab-del:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
 }
 
 .rsi-tab-panel {
@@ -1624,7 +1757,12 @@ body.presenting .reading .topic.current > .heading .topic-title {
   margin: 18px 0;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  background: var(--bg-paper);
+  background:
+    linear-gradient(to right, #FFFFFF 28%, rgba(255, 255, 255, 0)) left center / 24px 100% no-repeat local,
+    linear-gradient(to left, #FFFFFF 28%, rgba(255, 255, 255, 0)) right center / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(35, 49, 57, 0.10), rgba(35, 49, 57, 0)) left center / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(35, 49, 57, 0.10), rgba(35, 49, 57, 0)) right center / 10px 100% no-repeat scroll,
+    var(--bg-paper);
   scrollbar-width: thin;
 }
 
@@ -1659,13 +1797,19 @@ td {
   color: var(--ink-body);
 }
 
+th:first-child,
+td:first-child {
+  min-width: 7.5em;
+  word-break: keep-all;
+}
+
 td:first-child {
   font-weight: 560;
   color: var(--ink-strong);
 }
 
 tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
+tbody tr:hover td { background: rgba(35, 49, 57, 0.02); }
 
 .rsi-table-tools {
   display: none;
@@ -1687,6 +1831,17 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   font-size: 12px;
 }
 
+.rsi-table-tools .rsi-table-danger {
+  color: var(--danger-ink);
+  border-color: var(--danger-border);
+}
+
+.rsi-table-tools .rsi-table-danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
+}
+
 /* 6.5 Interactive Comparative Bar Chart */
 .rsi-chart {
   margin: 18px 0;
@@ -1696,9 +1851,32 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   overflow: hidden;
 }
 
+.rsi-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.rsi-chart-head > figcaption {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink-strong);
+  font-size: calc(var(--reader-size) * 0.95);
+  font-weight: 650;
+  line-height: 1.45;
+}
+
 .rsi-chart > figcaption {
   margin: 0;
-  padding: 13px 84px 12px 18px;
+  padding: 13px 18px 12px;
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-hairline);
   color: var(--ink-strong);
@@ -1824,11 +2002,18 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   color: var(--ink-secondary);
 }
 
-/* 6.7 Lightbox Zoom Shell & Modal */
+/* 6.7 Lightbox Zoom Shell & Modal (Unified Flex Header — Zero Overlap) */
 .report-zoom-shell {
   position: relative;
   min-width: 0;
   margin: 18px 0;
+}
+
+.report-zoom-shell.has-card-head {
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  overflow: hidden;
 }
 
 .report-zoom-shell > .table-wrap,
@@ -1837,36 +2022,68 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   margin: 0;
 }
 
-.report-zoom-shell > .table-wrap th:last-child {
-  padding-right: 72px;
+.report-zoom-shell.has-card-head > .table-wrap,
+.report-zoom-shell.has-card-head > figure {
+  border: 0;
+  border-radius: 0;
+}
+
+.report-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 8px 15px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.report-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .report-zoom-tools {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  z-index: 3;
-  display: flex;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .report-zoom-button {
   min-height: 26px;
   height: 26px;
   padding: 0 9px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 550;
   color: var(--ink-secondary);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(4px);
+  background: var(--bg-paper);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xs);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(35, 49, 57, 0.04);
 }
 
 .report-zoom-button:hover {
   color: var(--ink-strong);
   border-color: var(--border-strong);
   background: #FFFFFF;
+}
+
+.report-zoom-dialog .rsi-chart-head,
+.report-zoom-dialog .rsi-embedded-figure > figcaption,
+.report-zoom-dialog .report-zoom-tools {
+  display: none;
+}
+
+.report-zoom-dialog .rsi-chart,
+.report-zoom-dialog .rsi-embedded-figure,
+.report-zoom-dialog .table-wrap {
+  margin: 0;
 }
 
 .report-zoom-dialog {
@@ -1932,77 +2149,12 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
 }
 
 /* ==========================================================================
-   7. Quiet In-Place Authoring & Floating Bottom Edit Dock (Zero Topbar Shift)
+   7. Quiet In-Place Authoring (Zero Topbar Shift)
    ========================================================================== */
-.review-edit-hint {
-  position: fixed;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%) translateY(14px);
-  z-index: 68;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100vw - 24px);
-  padding: 6px 8px 6px 14px;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-float);
-  color: var(--ink-secondary);
-  font-size: 12.5px;
-  font-weight: 500;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--motion-fast), transform var(--motion-fast), visibility 0s var(--motion-fast);
-}
-
-.review-editing .review-edit-hint {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0s;
-}
-
-.edit-dock-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--accent);
-  font-weight: 600;
-  padding-right: 6px;
-  border-right: 1px solid var(--border-hairline);
-  white-space: nowrap;
-}
-
-.edit-dock-status::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.review-edit-hint button {
-  min-height: 29px;
-  height: 29px;
-  padding: 0 11px;
-  font-size: 12.5px;
-}
-
-.review-edit-hint #review-add:disabled {
-  opacity: 0.45;
-  display: inline-flex !important;
-}
-
 .review-editing .reading,
 .review-editing.presenting .topic.current {
   border-color: var(--accent-border);
-  box-shadow: 0 0 0 2px rgba(27, 94, 74, 0.08), var(--shadow-sheet);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 44, 105, 93), 0.08), var(--shadow-sheet);
 }
 
 /* Quiet block editing states — no noisy dashed boxes until hovered/focused! */
@@ -2013,18 +2165,17 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
 }
 
 .review-editing [data-review-block]:not(td):not(th):hover {
-  background: rgba(27, 94, 74, 0.045);
-  box-shadow: -3px 0 0 var(--accent-border);
+  background: var(--accent-wash-hover);
 }
 
 .review-editing [data-review-block]:not(td):not(th):focus {
   outline: none;
-  background: rgba(27, 94, 74, 0.065);
-  box-shadow: -3px 0 0 var(--accent), 0 0 0 1px rgba(27, 94, 74, 0.22);
+  background: var(--accent-wash-focus);
+  box-shadow: 0 0 0 1px var(--accent-ring);
 }
 
 .review-editing :is(td, th)[data-review-block]:hover {
-  background: rgba(27, 94, 74, 0.05);
+  background: var(--accent-wash-hover);
 }
 
 .review-editing :is(td, th)[data-review-block]:focus {
@@ -2033,19 +2184,85 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
+.review-editing p[contenteditable="true"]:empty::before,
+.review-editing li[contenteditable="true"]:empty::before {
+  content: "输入段落内容…";
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
 .review-editing .heading-text { min-width: 1.5em; }
 
-/* Component & Section Action Bars in Edit Mode */
+/* Inline Formatting Toolbar (Edit Mode Selection) */
+.rsi-format-bar {
+  position: fixed;
+  z-index: 112;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--ink-strong);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-float);
+}
+
+.rsi-format-bar button {
+  min-height: 26px;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: #E8EFF1;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.rsi-format-bar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.rsi-format-bar button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.rsi-format-bar .rsi-format-bold {
+  font-weight: 750;
+}
+
+.rsi-format-bar .rsi-format-code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.rsi-format-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Component & Section Action Bars in Edit Mode (Quiet until Hovered/Focused) */
 .rsi-component-bar {
   display: none;
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
   margin-top: 6px;
+  opacity: 0.32;
+  transition: opacity var(--motion-fast);
 }
 
 .review-editing .rsi-component-bar {
   display: flex;
+}
+
+.review-editing :is([data-rsi-added], [data-authored-widget]):hover > .rsi-component-bar,
+.review-editing :is([data-rsi-added], [data-authored-widget]):focus-within > .rsi-component-bar {
+  opacity: 1;
 }
 
 .rsi-component-bar button {
@@ -2067,19 +2284,28 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   background: var(--danger-bg);
 }
 
-/* Inline Quick Insert Strip at bottom of each Topic in Edit Mode */
+/* Inline Quick Insert Strip at bottom of each Topic in Edit Mode (Revealed on Hover/Focus) */
 .topic-author-bar {
   display: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--border-default);
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-hairline);
+  opacity: 0.22;
+  transition: opacity var(--motion-fast), border-color var(--motion-fast);
 }
 
 .review-editing .topic-author-bar {
   display: flex;
+}
+
+.review-editing .topic:hover > .topic-author-bar,
+.review-editing .topic:focus-within > .topic-author-bar,
+.review-editing.presenting .topic.current > .topic-author-bar {
+  opacity: 1;
+  border-top-color: var(--border-default);
 }
 
 .topic-author-label {
@@ -2106,7 +2332,7 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   background: var(--accent-soft);
 }
 
-.topic-author-bar .topic-Manage-group {
+.topic-author-bar .topic-manage-group {
   margin-left: auto;
   display: inline-flex;
   gap: 4px;
@@ -2120,6 +2346,55 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   border-color: var(--danger-ink);
   background: var(--danger-bg);
   color: var(--danger-ink);
+}
+
+/* Custom In-Page Confirm Dialog */
+.rsi-confirm-dialog {
+  width: min(26rem, calc(100vw - 24px));
+  padding: 20px 22px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-paper);
+  color: var(--ink-body);
+  box-shadow: var(--shadow-modal);
+}
+
+.rsi-confirm-dialog::backdrop {
+  background: rgba(18, 18, 16, 0.44);
+  backdrop-filter: blur(2px);
+}
+
+.rsi-confirm-dialog h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  margin: 0 0 8px;
+}
+
+.rsi-confirm-dialog p {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.rsi-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rsi-confirm-danger {
+  background: var(--danger-ink);
+  border-color: var(--danger-ink);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.rsi-confirm-danger:hover:not(:disabled) {
+  background: #8F2F28;
+  border-color: #8F2F28;
+  color: #FFFFFF;
 }
 
 /* Insert Component Modal Palette */
@@ -2204,7 +2479,7 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   width: 100%;
   height: 36px;
   padding: 0 11px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   background: var(--bg-paper);
   color: var(--ink-strong);
@@ -2550,7 +2825,7 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   width: 100%;
   min-height: 76px;
   padding: 8px 10px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   background: var(--bg-paper);
   color: var(--ink-strong);
@@ -2561,7 +2836,7 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
 
 .review-panel textarea:focus {
   border-color: var(--accent);
-  outline: 2px solid rgba(27, 94, 74, 0.14);
+  outline: 2px solid var(--accent-ring);
   outline-offset: 0;
 }
 
@@ -2624,6 +2899,26 @@ tbody tr:hover td { background: rgba(24, 24, 27, 0.018); }
   padding: 14px 0 13px;
   border-bottom: 1px solid var(--border-hairline);
   scroll-margin-top: 152px;
+  transition: background-color var(--motion-fast);
+}
+
+body:not(.review-anchored) .review-thread::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 0;
+  bottom: 0;
+  width: 2.5px;
+  background: transparent;
+  transition: background-color var(--motion-fast);
+}
+
+body:not(.review-anchored) .review-thread:is(.selected, .is-hovered)::before {
+  background: var(--accent);
+}
+
+body:not(.review-anchored) .review-thread.resolved:is(.selected, .is-hovered)::before {
+  background: var(--border-strong);
 }
 
 .review-thread:last-child {
@@ -2819,18 +3114,18 @@ body:not(.review-anchored) .review-thread.resolved {
 
 .review-thread.resolved .review-intent-label {
   background: #ECF1F2;
-  color: var(--ink-muted);
+  color: var(--resolved-ink);
   border-color: var(--border-hairline);
 }
 
 .review-thread.resolved .review-resolve[aria-pressed="true"] {
   background: #ECF1F2;
-  color: var(--ink-muted);
+  color: var(--resolved-ink);
 }
 
 .review-thread.resolved .review-resolve[aria-pressed="true"]::before {
-  background: var(--ink-faint);
-  border-color: var(--ink-faint);
+  background: var(--ink-muted);
+  border-color: var(--ink-muted);
   color: #FFFFFF;
 }
 
@@ -2847,24 +3142,24 @@ body:not(.review-anchored) .review-thread.resolved {
 .review-thread.resolved .review-quote {
   background: #ECEFF0;
   border-left-color: var(--border-default);
-  color: var(--ink-muted);
+  color: var(--resolved-ink);
 }
 
 .review-thread.resolved:hover .review-quote,
 .review-thread.resolved button.review-quote:hover {
-  color: var(--ink-secondary);
+  color: var(--ink-body);
   border-left-color: var(--border-strong);
   background: #E5ECEB;
 }
 
 .review-thread.resolved .review-message-main > p {
-  color: var(--ink-muted);
+  color: var(--resolved-ink);
   text-decoration: line-through var(--ink-faint);
   text-decoration-thickness: 1px;
 }
 
 .review-thread.resolved .review-discussion > summary {
-  color: var(--ink-muted);
+  color: var(--resolved-ink);
 }
 
 .review-thread.resolved .review-discussion .review-message p {
@@ -2874,7 +3169,7 @@ body:not(.review-anchored) .review-thread.resolved {
 .review-thread.resolved .review-thread-actions button,
 .review-thread.resolved .review-thread-actions .review-delete,
 .review-thread.resolved .review-thread-more > summary {
-  color: var(--ink-muted);
+  color: var(--resolved-ink);
 }
 
 .review-thread.resolved .review-thread-actions button:hover {
@@ -3041,7 +3336,7 @@ body:not(.review-anchored) .review-thread:focus-visible .review-intent-label {
 
 /* Body Highlights, Margin Numeric Badges, Floating Selection Action & Toast */
 .reading ::selection {
-  background: rgba(27, 94, 74, 0.18);
+  background: var(--accent-selection);
   color: var(--ink-strong);
 }
 
@@ -3068,9 +3363,9 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
 .review-marker {
   position: absolute;
   pointer-events: auto;
-  width: 22px;
-  height: 22px;
-  min-height: 22px;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
   padding: 0;
   border-radius: var(--radius-pill);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -3142,7 +3437,10 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
   transform: translateX(-50%);
   max-width: min(90vw, 520px);
   z-index: 160;
-  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
   background: var(--ink-strong);
   color: #F8F8F6;
   border-radius: var(--radius-md);
@@ -3150,11 +3448,25 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
   font-size: 13px;
   font-weight: 500;
   line-height: 1.45;
-  text-align: center;
+  text-align: left;
 }
 
-.review-editing .review-toast {
-  bottom: 68px;
+.review-toast-undo {
+  min-height: 24px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.review-toast-undo:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
 }
 
 .review-scrim { display: none; }
@@ -3260,14 +3572,6 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
   }
   .topbar #review-edit {
     min-width: 0;
-  }
-  .review-edit-hint {
-    bottom: 12px;
-    padding: 5px 6px 5px 10px;
-    gap: 5px;
-  }
-  .edit-dock-status {
-    display: none;
   }
   .toolbar {
     width: 100%;
@@ -3384,11 +3688,19 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
 }
 
 @media print {
-  body, body.presenting { background: #FFFFFF; color: #000000; font-size: 14px; }
+  body, body.presenting {
+    background: #FFFFFF;
+    color: #000000;
+    font-size: 14px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .present-progress-track, .sidebar, .topbar, .scrim, .doc-footer, .slide-deck-bar,
   .review-tools, .review-panel, .review-scrim, .review-selection, .review-toast,
   .review-rebind-bar, .review-markers, .report-zoom-tools, .report-zoom-dialog,
-  .review-edit-hint, .rsi-component-bar, .topic-author-bar, .rsi-table-tools {
+  .rsi-component-bar, .topic-author-bar, .rsi-table-tools,
+  .section-author-tools, .rsi-format-bar, .rsi-confirm-dialog, .rsi-tabs-list,
+  .rsi-chart-foot {
     display: none !important;
   }
   .document, .presenting .document { margin: 0; padding: 0; }
@@ -3401,9 +3713,20 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
     min-height: 0;
     border: 0;
     box-shadow: none;
-    break-inside: avoid;
   }
-  .table-wrap { overflow: visible; }
+  h2, h3, h4, h5, .section-heading, .heading { break-after: avoid; }
+  figure, .rsi-chart, .rsi-columns, blockquote, .editorial-callout, .rsi-disclosure { break-inside: avoid; }
+  .rsi-chart-bar, .rsi-chart-track, .lead-conclusion, .editorial-callout, .rsi-column {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [data-rsi-tab][hidden] {
+    display: block !important;
+    border-top: 1px solid var(--border-hairline);
+  }
+  .report-zoom-shell.has-card-head { border: 0; }
+  .report-card-head { border: 0; padding-left: 0; background: transparent; }
+  .table-wrap { overflow: visible; background: #FFFFFF; }
 }
 </style>
 </head>
@@ -3414,7 +3737,6 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
 <aside class="sidebar" id="report-sidebar" aria-label="报告目录">
   <div class="rail-heading">
     <strong>目录</strong>
-    <span>汇报目录</span>
   </div>
   <nav aria-label="多级标题目录">
     <ol>
@@ -3458,14 +3780,14 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
       <span class="btn-label-hide-xs">目录</span>
     </button>
-    <a class="site-brand" href="#background"><strong>离线汇报</strong></a>
+    <a class="site-brand" href="#document" title="回到顶部"><strong>离线汇报</strong></a>
     <span class="crumb-sep" aria-hidden="true">/</span>
     <span class="topbar-title" id="breadcrumb">1.1 为什么用单文件 HTML 做汇报</span>
   </div>
 
   <div class="toolbar">
     <details class="type-menu">
-      <summary title="字号与行距设置">
+      <summary title="字号、行距与页宽设置">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
         <span class="btn-label-hide-xs">排版</span>
       </summary>
@@ -3488,6 +3810,13 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
             <button type="button" data-leading="1.65" aria-pressed="true">1.65</button>
           </div>
         </div>
+        <div class="type-group">
+          <div class="type-group-label"><span>页面宽度</span><span id="page-width-readout">标准</span></div>
+          <div class="type-segmented is-two" id="page-width-pills" role="group" aria-label="页面宽度选择">
+            <button type="button" data-width="standard" aria-pressed="true">标准</button>
+            <button type="button" data-width="wide" aria-pressed="false">宽屏</button>
+          </div>
+        </div>
         <div class="type-native-selects">
           <select id="font-size-select" aria-label="正文字号">
             <option value="15">15</option>
@@ -3501,14 +3830,18 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
             <option value="1.55">1.55</option>
             <option value="1.65" selected>1.65</option>
           </select>
+          <select id="page-width-select" aria-label="页面宽度">
+            <option value="standard" selected>标准</option>
+            <option value="wide">宽屏</option>
+          </select>
         </div>
       </div>
     </details>
 
     <div class="paging">
-      <button id="previous" type="button" aria-label="上一节">←</button>
-      <span class="progress" id="page-progress">01 / 13</span>
-      <button id="next" type="button" aria-label="下一节">→</button>
+      <button id="previous" type="button" aria-label="上一节" title="上一节（←）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <span class="progress" id="page-progress"><span class="progress-current">01</span><span class="progress-sep">/</span><span class="progress-total">13</span></span>
+      <button id="next" type="button" aria-label="下一节" title="下一节（→）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
 
     <button class="primary" id="present" aria-pressed="false" type="button">汇报模式</button>
@@ -3559,7 +3892,7 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
           <h3 class="topic-title"><span class="chapter-no">1.2</span> <span class="heading-text" data-review-block="b0052">零依赖离线架构与设计原则</span></h3>
         </div>
         <p data-review-block="b0053">整份模板内置严格的内容安全策略（CSP <code>default-src 'none'</code>），样式、脚本、媒体与批注数据全部内联，不依赖任何 CDN、远程字体、本地服务或浏览器草稿缓存。</p>
-        <h3 data-review-block="b0054">单文件自包含结构说明（三级标题示例）</h3>
+        <h4 data-review-block="b0054">单文件自包含结构说明（三级标题示例）</h4>
         <p data-review-block="b0055">正文与审阅数据分离存储、共同持久化，确保人工阅读与 AI 工具解析同样清晰：</p>
         <ul>
           <li data-review-block="b0056"><strong>唯一权威正文：</strong>阅读模式与汇报模式共享同一套语义 DOM 节点，切换视图绝不生成内容副本。</li>
@@ -3672,7 +4005,7 @@ mark[data-review-mark].is-completed { background: var(--mark-resolved); }
           <h3 class="topic-title"><span class="chapter-no">3.3</span> <span class="heading-text" data-review-block="b0068">原位编辑与零位移浮动工具栏</span></h3>
         </div>
         <p data-review-block="b0069">点击顶栏「编辑正文」后，顶栏所有按钮保持零像素水平位移，正文卡片顶部也不发生跳动，改为在屏幕底部弹出浮动编辑栏。悬停或聚焦任意文字块时仅以柔和左侧细线提示可编辑，粘贴自动净化为纯文本并完整兼容中文输入法合成。</p>
-        <h4 data-review-block="b0070">编辑态专属结构操作（四级标题示例）</h4>
+        <h5 data-review-block="b0070">编辑态专属结构操作（四级标题示例）</h5>
         <ul>
           <li data-review-block="b0071"><strong>标题实时同步：</strong>修改章标题或小节标题后，左侧目录、顶栏路径与汇报翻页提示同步更新。</li>
           <li data-review-block="b0072"><strong>表格与页签扩展：</strong>编辑态下所有数据表格下方自动出现「＋ 添加行／＋ 添加列／－ 删除末行」，多页签组件右侧出现「＋ 页签」。</li>
@@ -3879,10 +4212,9 @@ document.addEventListener('DOMContentLoaded', () => {
   breadcrumbName.className = 'current-section-name';
   breadcrumb.replaceChildren(breadcrumbNumber, ' ', breadcrumbName);
 
-  // Preserve vertical title + subtitle header in TOC card (matching clean blog outline)
+  // Compact single-row header in TOC card
   const railHeading = document.querySelector('.rail-heading');
   const railStrong = railHeading.querySelector('strong');
-  const railSub = railHeading.querySelector('span');
   const topRow = document.createElement('div');
   topRow.className = 'rail-heading-top';
   topRow.dataset.rsiRuntime = '';
@@ -3903,12 +4235,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   nav.addEventListener('toggle', syncFoldBtn, true);
   if (railStrong) topRow.append(railStrong, foldBtn);
-  if (railSub) {
-    railSub.className = 'rail-subtitle';
-    railHeading.replaceChildren(topRow, railSub);
-  } else {
-    railHeading.replaceChildren(topRow);
-  }
+  railHeading.replaceChildren(topRow);
 
   // Presentation bottom deck bar
   const deckBar = document.createElement('nav');
@@ -3999,7 +4326,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rootOl.append(li);
     });
     nav.replaceChildren(rootOl);
-    if (sheets.length) brand.href = '#' + encodeURIComponent(sheets[0].id);
+    brand.href = '#document';
     tocInitialized = true;
     syncFoldBtn();
     rebuildSlideDots();
@@ -4081,7 +4408,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncBrandTitle() {
     const t = document.title.trim() || '离线汇报';
     brand.querySelector('strong').textContent = t;
-    brand.title = t;
+    brand.title = t + '（点击回到顶部）';
   }
   syncBrandTitle();
 
@@ -4090,10 +4417,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!topics.length) return;
     current = Math.max(0, Math.min(topics.length - 1, current));
     const topic = topics[current];
+    const curStr = String(current + 1).padStart(2, '0');
     const totalStr = String(topics.length).padStart(2, '0');
-    const progress = String(current + 1).padStart(2, '0') + ' / ' + totalStr;
+    const progress = curStr + ' / ' + totalStr;
     railProgress.textContent = progress;
-    pageProgress.textContent = progress;
+    pageProgress.innerHTML = '<span class="progress-current">' + curStr + '</span><span class="progress-sep">/</span><span class="progress-total">' + totalStr + '</span>';
     presentBar.style.width = ((current + 1) / topics.length * 100).toFixed(1) + '%';
 
     const sheet = topic.closest('.sheet');
@@ -4216,7 +4544,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     navigateTo(target, false);
   }
-  brand.addEventListener('click', followReportLink);
+  brand.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    closeMenu();
+    if (presentation) {
+      showTopic(0);
+    } else {
+      navigationPin = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      const first = getTopics()[0];
+      if (first) { current = 0; mark(first.id); counter(); }
+    }
+  });
   nav.addEventListener('click', followReportLink);
   document.querySelector('.reading').addEventListener('click', followReportLink);
 
@@ -4267,7 +4608,13 @@ document.addEventListener('DOMContentLoaded', () => {
         event.target.closest('input,select,textarea,summary,[contenteditable],[role=tablist],.review-panel,.review-file-control,.type-menu')) return;
     if (event.key === 'ArrowRight') { event.preventDefault(); showTopic(current + 1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); showTopic(current - 1); }
-    if (event.key === 'Escape' && document.querySelector('#review-panel')?.hidden !== false) present.click();
+    if (event.key === 'Escape' &&
+        document.querySelector('#review-panel')?.hidden !== false &&
+        document.querySelector('.review-rebind-bar')?.hidden !== false &&
+        !document.querySelector('.type-menu[open], #review-save-menu[open]')) {
+      event.preventDefault();
+      present.click();
+    }
   });
 
   function track() {
@@ -4306,23 +4653,31 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('toggle', queueFit, true);
   document.fonts?.ready.then(queueFit);
 
-  // Typography Segmented Pickers + Native Select Sync
+  // Typography & Page Width Segmented Pickers + Native Select Sync
   const fontSizeSelect = document.getElementById('font-size-select');
   const lineHeightSelect = document.getElementById('line-height-select');
+  const pageWidthSelect = document.getElementById('page-width-select');
   const sizeButtons = [...document.querySelectorAll('#font-size-pills button')];
   const leadingButtons = [...document.querySelectorAll('#line-height-pills button')];
+  const widthButtons = [...document.querySelectorAll('#page-width-pills button')];
   const validSizes = new Set(['15', '16', '17', '18']);
   const validLeadings = new Set(['1.35', '1.45', '1.55', '1.65']);
+  const validWidths = new Set(['standard', 'wide']);
 
   function applyTypography() {
     const size = validSizes.has(fontSizeSelect.value) ? fontSizeSelect.value : '16';
     const leading = validLeadings.has(lineHeightSelect.value) ? lineHeightSelect.value : '1.65';
+    const widthMode = pageWidthSelect && validWidths.has(pageWidthSelect.value) ? pageWidthSelect.value : 'standard';
     document.documentElement.style.setProperty('--reader-size', size + 'px');
     document.documentElement.style.setProperty('--reader-leading', leading);
+    document.body.classList.toggle('page-wide', widthMode === 'wide');
     document.getElementById('font-size-readout').textContent = size + 'px';
     document.getElementById('line-height-readout').textContent = leading;
+    const widthReadout = document.getElementById('page-width-readout');
+    if (widthReadout) widthReadout.textContent = widthMode === 'wide' ? '宽屏' : '标准';
     sizeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
     leadingButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.leading === leading)));
+    widthButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.width === widthMode)));
     queueFit();
   }
   sizeButtons.forEach(b => b.addEventListener('click', () => {
@@ -4335,8 +4690,14 @@ document.addEventListener('DOMContentLoaded', () => {
     lineHeightSelect.value = b.dataset.leading;
     lineHeightSelect.dispatchEvent(new Event('change'));
   }));
+  widthButtons.forEach(b => b.addEventListener('click', () => {
+    if (!pageWidthSelect || pageWidthSelect.value === b.dataset.width) return;
+    pageWidthSelect.value = b.dataset.width;
+    pageWidthSelect.dispatchEvent(new Event('change'));
+  }));
   fontSizeSelect.addEventListener('change', applyTypography);
   lineHeightSelect.addEventListener('change', applyTypography);
+  pageWidthSelect?.addEventListener('change', applyTypography);
 
   // Close typography menu on outside click / Escape
   const typeMenu = document.querySelector('.type-menu');
@@ -4378,7 +4739,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const openedSnapshot = authoredSnapshot(sourceDoc);
   const openedModification = location.protocol === 'file:' ? document.lastModified : null;
   const protectedSelector = '[data-zoomable],[data-rsi-render],[data-rsi-runtime],script,style,.doc-footer,.doc-eyebrow';
-  const blockSelector = '.doc-main-title,.doc-subtitle,.heading-text,p,pre,code,blockquote,li,td,th,figcaption,h3:not(.topic-title):not(.section-title),h4:not(.topic-title):not(.section-title)';
+  const blockSelector = '.doc-main-title,.doc-subtitle,.heading-text,p,pre,code,blockquote,li,td,th,figcaption,h3:not(.topic-title):not(.section-title),h4:not(.topic-title):not(.section-title),h5:not(.topic-title):not(.section-title)';
 
   function readReviewData() {
     let data;
@@ -4451,6 +4812,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   state.preferences = state.preferences || {};
   let reviewLayout = state.preferences.viewMode === 'anchored' ? 'anchored' : 'list';
+  if (state.preferences.pageWidth && $('#page-width-select')) {
+    const pw = state.preferences.pageWidth === 'wide' ? 'wide' : 'standard';
+    if ($('#page-width-select').value !== pw) {
+      $('#page-width-select').value = pw;
+      $('#page-width-select').dispatchEvent(new Event('change'));
+    }
+  }
   let scope = document.body.classList.contains('presenting') ? 'chapter' : 'document';
   let overlapIds = null;
   let dirty = false, editing = false, activeId = null, filter = 'all', pending = null, picked = null;
@@ -4458,6 +4826,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let revision = 0, hasWritten = false, saveBusy = false, connecting = false, saveProblem = '';
   let restoreDrawer = false, toastTimer, autoSaveTimer = 0, panelCloseTimer = 0;
   const replyDrafts = new Map();
+  const expandedDiscussions = new Set();
   const oldEdits = new Map();
   const oldText = new Map(blocks.map(node => [node.dataset.reviewBlock, node.textContent]));
   let activeComposition = 0;
@@ -4598,7 +4967,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // END ANNOTATION LOGIC
 
-  // Topbar Review, Edit & File Controls (Zero-shift layout: #review-add lives in the floating Edit Dock)
+  // Topbar Review, Edit & File Controls (Zero-shift layout)
   const tools = element('div', 'review-tools');
   tools.innerHTML = `
     <button id="review-edit" type="button" aria-pressed="false">编辑正文</button>
@@ -4697,20 +5066,6 @@ document.addEventListener('DOMContentLoaded', () => {
   floating.hidden = true;
   floating.addEventListener('mousedown', event => event.preventDefault());
 
-  // Floating Bottom Edit Dock (0px topbar/document layout shift when toggling edit mode)
-  const hint = element('div', 'review-edit-hint');
-  hint.dataset.rsiRuntime = '';
-  hint.setAttribute('role', 'toolbar');
-  hint.setAttribute('aria-label', '原位编辑操作栏');
-  const dockStatus = element('span', 'edit-dock-status', '原位编辑中');
-  const dockInsert = element('button', 'accent-solid', '＋ 插入组件');
-  dockInsert.id = 'review-add';
-  dockInsert.type = 'button';
-  dockInsert.disabled = true;
-  const dockChapter = button('＋ 新增章节', () => addNewChapterAfter(currentTopic()?.closest('.sheet')));
-  const doneEditBtn = button('完成编辑', () => setEditing(false));
-  hint.append(dockStatus, dockInsert, dockChapter, doneEditBtn);
-
   const toast = element('div', 'review-toast');
   toast.hidden = true;
   toast.setAttribute('role', 'status');
@@ -4719,8 +5074,64 @@ document.addEventListener('DOMContentLoaded', () => {
   rebindBar.hidden = true;
   rebindBar.append(element('span', '', '重新关联：请拖选新的正文句子，再点击“关联选区”'), button('取消', cancelRebind));
 
+  // Inline Formatting Toolbar (Edit Mode Selection)
+  const formatBar = element('div', 'rsi-format-bar');
+  formatBar.hidden = true;
+  formatBar.setAttribute('role', 'toolbar');
+  formatBar.setAttribute('aria-label', '行内格式工具栏');
+  const fmtBoldBtn = button('B', () => applyInlineFormat('strong'), 'rsi-format-bold');
+  fmtBoldBtn.title = '加粗（Ctrl / ⌘ + B）';
+  const fmtCodeBtn = button('</>', () => applyInlineFormat('code'), 'rsi-format-code');
+  fmtCodeBtn.title = '行内代码（Ctrl / ⌘ + E）';
+  const fmtClearBtn = button('清除格式', () => clearInlineFormat());
+  fmtClearBtn.title = '还原为纯文本';
+  const fmtSep = element('span', 'rsi-format-sep');
+  fmtSep.setAttribute('aria-hidden', 'true');
+  const fmtCommentBtn = button('＋ 批注', () => startComment());
+  fmtCommentBtn.title = '为选中文字添加批注（Ctrl / ⌘ + Alt + M）';
+  formatBar.append(fmtBoldBtn, fmtCodeBtn, fmtClearBtn, fmtSep, fmtCommentBtn);
+  formatBar.addEventListener('mousedown', event => event.preventDefault());
+
+  // Custom In-Page Confirm Dialog (replaces jarring browser window.confirm)
+  const confirmDialog = element('dialog', 'rsi-confirm-dialog');
+  confirmDialog.setAttribute('aria-labelledby', 'rsi-confirm-title');
+  confirmDialog.innerHTML = `
+    <h2 id="rsi-confirm-title"></h2>
+    <p id="rsi-confirm-body"></p>
+    <div class="rsi-confirm-actions">
+      <button type="button" class="rsi-confirm-cancel">取消</button>
+      <button type="button" class="rsi-confirm-ok rsi-confirm-danger">确认</button>
+    </div>`;
+  let confirmResolver = null;
+  function settleConfirm(result) {
+    const resolve = confirmResolver;
+    confirmResolver = null;
+    if (confirmDialog.open) confirmDialog.close();
+    if (resolve) resolve(result);
+  }
+  confirmDialog.querySelector('.rsi-confirm-cancel').addEventListener('click', () => settleConfirm(false));
+  confirmDialog.querySelector('.rsi-confirm-ok').addEventListener('click', () => settleConfirm(true));
+  confirmDialog.addEventListener('cancel', event => { event.preventDefault(); settleConfirm(false); });
+  confirmDialog.addEventListener('click', event => {
+    if (event.target !== confirmDialog) return;
+    const r = confirmDialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) settleConfirm(false);
+  });
+  function askConfirm({ title, body, confirmText = '确认删除', danger = true }) {
+    if (confirmResolver) settleConfirm(false);
+    $('#rsi-confirm-title', confirmDialog).textContent = title;
+    $('#rsi-confirm-body', confirmDialog).textContent = body;
+    const ok = $('.rsi-confirm-ok', confirmDialog);
+    ok.textContent = confirmText;
+    ok.classList.toggle('rsi-confirm-danger', danger);
+    ok.classList.toggle('accent-solid', !danger);
+    confirmDialog.showModal();
+    $('.rsi-confirm-cancel', confirmDialog).focus();
+    return new Promise(resolve => { confirmResolver = resolve; });
+  }
+
   const marginMarkers = element('div', 'review-markers');
-  document.body.append(reviewScrim, panel, floating, hint, toast, rebindBar, marginMarkers);
+  document.body.append(reviewScrim, panel, floating, formatBar, toast, rebindBar, confirmDialog, marginMarkers);
 
   const list = $('#review-list'), composer = $('#review-composer'), draft = $('#review-draft');
   const exportMenu = $('.review-export-menu', panel), fileMenu = $('#review-save-menu');
@@ -4744,11 +5155,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  function notify(message) {
+  function notify(message, { undoLabel, onUndo, duration } = {}) {
     clearTimeout(toastTimer);
-    toast.textContent = message;
+    toast.replaceChildren(element('span', '', message));
+    if (typeof onUndo === 'function') {
+      toast.append(button(undoLabel || '撤销', () => {
+        clearTimeout(toastTimer);
+        toast.hidden = true;
+        onUndo();
+      }, 'review-toast-undo'));
+    }
     toast.hidden = false;
-    toastTimer = setTimeout(() => { toast.hidden = true; }, 4200);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, duration || (onUndo ? 5500 : 4200));
   }
   function changed() {
     if (reviewReadOnly) return;
@@ -4841,14 +5259,37 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
+  function anchorVisualTop(thread) {
+    const anchors = thread?.anchors || [];
+    const direct = firstAnchorTop(anchors);
+    if (direct !== null) return direct;
+    // Hidden tab / collapsed disclosure / collapsed chart table: anchor to nearest visible component container
+    const presenting = document.body.classList.contains('presenting');
+    for (const anchor of anchors) {
+      const block = byId.get(anchor.blockId);
+      if (!block?.isConnected) continue;
+      if (presenting && !block.closest('.topic.current')) continue;
+      const host = block.closest('[data-authored-widget],[data-rsi-added],.rsi-disclosure,.rsi-chart,.report-zoom-shell,.topic');
+      const rect = host?.getBoundingClientRect();
+      if (rect?.height) return rect.top;
+    }
+    // Orphaned anchor whose original chapter still exists and is visible
+    const chapter = thread?.chapterId ? document.getElementById(thread.chapterId) : null;
+    if (chapter && (!presenting || chapter.matches('.topic.current') || chapter.contains($('.topic.current')))) {
+      const rect = chapter.getBoundingClientRect();
+      if (rect.height) return rect.top;
+    }
+    return null;
+  }
+
   function positionAnchoredCards() {
     const panelTop = panel.getBoundingClientRect().top;
     const minTop = reviewHeader.offsetHeight + 12;
     const threads = new Map(state.threads.map(thread => [thread.id, thread]));
     const cards = [...list.querySelectorAll('.review-thread')];
     const slots = cards.map(node => {
-      const top = firstAnchorTop(threads.get(node.dataset.threadId)?.anchors || []);
-      return { node, top: top === null ? Infinity : top - panelTop };
+      const top = anchorVisualTop(threads.get(node.dataset.threadId));
+      return { node, top: top === null ? minTop : top - panelTop };
     });
     if (!composer.hidden) {
       const top = firstAnchorTop(pending || []);
@@ -5157,20 +5598,221 @@ document.addEventListener('DOMContentLoaded', () => {
     return anchors.length ? { anchors, rect: range.getBoundingClientRect() } : null;
   }
 
+  function canFormatBlock(block) {
+    if (!block || !block.matches('[data-review-block]')) return false;
+    return !block.matches('.doc-main-title,.heading-text,h1,h2,h3,h4,h5,figcaption,pre,code') &&
+      !block.closest('summary,figcaption,pre');
+  }
+
+  function currentFormatTarget() {
+    const selection = window.getSelection();
+    if (!editing || !selection || selection.isCollapsed || !selection.rangeCount) return null;
+    const range = selection.getRangeAt(0);
+    if (!range.toString().trim()) return null;
+    const startEl = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+    const endEl = range.endContainer.nodeType === Node.ELEMENT_NODE ? range.endContainer : range.endContainer.parentElement;
+    const block = startEl?.closest('[data-review-block]');
+    if (!block || block !== endEl?.closest('[data-review-block]') || !canFormatBlock(block)) return null;
+    return { selection, range, block, startEl, endEl };
+  }
+
+  function unwrapTag(el) {
+    const parent = el.parentNode;
+    if (!parent) return;
+    while (el.firstChild) parent.insertBefore(el.firstChild, el);
+    el.remove();
+  }
+
+  function cleanupAdjacentInline(block, tag) {
+    for (const emptyEl of [...block.querySelectorAll('strong,b,code,em,i')]) {
+      if (!emptyEl.textContent) emptyEl.remove();
+    }
+    const selector = tag.toLowerCase();
+    for (const node of [...block.querySelectorAll(selector)]) {
+      if (!node.textContent) { node.remove(); continue; }
+      const next = node.nextSibling;
+      if (next?.nodeType === Node.ELEMENT_NODE && next.tagName.toLowerCase() === selector) {
+        while (next.firstChild) node.append(next.firstChild);
+        next.remove();
+      }
+    }
+    block.normalize();
+  }
+
+  function applyInlineFormat(tagName) {
+    const ctx = currentFormatTarget();
+    if (!ctx) return;
+    const { selection, range, block, startEl, endEl } = ctx;
+    const matchSel = tagName === 'strong' ? 'strong,b' : 'code';
+    const startWrap = startEl.closest(matchSel);
+    const endWrap = endEl.closest(matchSel);
+    // Calculate UTF-16 selection offsets so we can restore selection & verify text invariance
+    const pre = document.createRange();
+    pre.selectNodeContents(block);
+    pre.setEnd(range.startContainer, range.startOffset);
+    const selStart = pre.toString().length;
+    const selEnd = selStart + range.toString().length;
+
+    if (startWrap && startWrap === endWrap && block.contains(startWrap)) {
+      if (startWrap.textContent === range.toString()) {
+        unwrapTag(startWrap);
+      } else {
+        // Split wrapper around the selection so only the selected slice is unwrapped
+        const before = document.createRange();
+        before.selectNodeContents(startWrap);
+        before.setEnd(range.startContainer, range.startOffset);
+        const after = document.createRange();
+        after.selectNodeContents(startWrap);
+        after.setStart(range.endContainer, range.endOffset);
+        const midFrag = range.extractContents();
+        const afterFrag = after.extractContents();
+        const beforeFrag = before.extractContents();
+        const parent = startWrap.parentNode;
+        const insertBefore = startWrap.nextSibling;
+        startWrap.remove();
+        if (beforeFrag.textContent) {
+          const left = document.createElement(tagName);
+          left.append(beforeFrag);
+          parent.insertBefore(left, insertBefore);
+        }
+        parent.insertBefore(midFrag, insertBefore);
+        if (afterFrag.textContent) {
+          const right = document.createElement(tagName);
+          right.append(afterFrag);
+          parent.insertBefore(right, insertBefore);
+        }
+      }
+    } else {
+      const frag = range.extractContents();
+      for (const nested of [...frag.querySelectorAll(matchSel)]) unwrapTag(nested);
+      const wrapper = document.createElement(tagName);
+      wrapper.append(frag);
+      range.insertNode(wrapper);
+    }
+    cleanupAdjacentInline(block, tagName);
+    if (tagName === 'strong') {
+      for (const b of [...block.querySelectorAll('b')]) {
+        const s = document.createElement('strong');
+        while (b.firstChild) s.append(b.firstChild);
+        b.replaceWith(s);
+      }
+      cleanupAdjacentInline(block, 'strong');
+    }
+    restoreSelectionOffsets(block, selStart, selEnd);
+    oldText.set(block.dataset.reviewBlock, block.textContent);
+    changed();
+    paint();
+    selectionChanged();
+  }
+
+  function clearInlineFormat() {
+    const ctx = currentFormatTarget();
+    if (!ctx) return;
+    const { range, block } = ctx;
+    const pre = document.createRange();
+    pre.selectNodeContents(block);
+    pre.setEnd(range.startContainer, range.startOffset);
+    const selStart = pre.toString().length;
+    const selEnd = selStart + range.toString().length;
+    const inlineSel = 'strong,b,code,em,i,u,mark:not([data-review-mark])';
+
+    // Climb to the outermost inline ancestor inside block so nested <code><strong>...</strong></code> is completely stripped
+    function outermostInline(node) {
+      let cur = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      let outer = null;
+      while (cur && cur !== block) {
+        if (cur.matches(inlineSel)) outer = cur;
+        cur = cur.parentElement;
+      }
+      return outer;
+    }
+
+    const outerStart = outermostInline(range.startContainer);
+    const outerEnd = outermostInline(range.endContainer);
+    if (outerStart && outerStart === outerEnd) {
+      const before = document.createRange();
+      before.selectNodeContents(outerStart);
+      before.setEnd(range.startContainer, range.startOffset);
+      const after = document.createRange();
+      after.selectNodeContents(outerStart);
+      after.setStart(range.endContainer, range.endOffset);
+      const plainText = range.toString();
+      const afterFrag = after.extractContents();
+      const beforeFrag = before.extractContents();
+      const parent = outerStart.parentNode;
+      const insertBefore = outerStart.nextSibling;
+      const cloneShell = frag => {
+        const clone = outerStart.cloneNode(false);
+        clone.append(frag);
+        return clone;
+      };
+      outerStart.remove();
+      if (beforeFrag.textContent) parent.insertBefore(cloneShell(beforeFrag), insertBefore);
+      parent.insertBefore(document.createTextNode(plainText), insertBefore);
+      if (afterFrag.textContent) parent.insertBefore(cloneShell(afterFrag), insertBefore);
+    } else {
+      const plainText = range.toString();
+      range.deleteContents();
+      range.insertNode(document.createTextNode(plainText));
+    }
+    for (const emptyEl of [...block.querySelectorAll(inlineSel)]) {
+      if (!emptyEl.textContent) emptyEl.remove();
+    }
+    block.normalize();
+    restoreSelectionOffsets(block, selStart, selEnd);
+    oldText.set(block.dataset.reviewBlock, block.textContent);
+    changed();
+    paint();
+    selectionChanged();
+  }
+
+  function restoreSelectionOffsets(block, start, end) {
+    const nodes = textNodes(block);
+    const range = document.createRange();
+    let offset = 0, started = false;
+    for (const node of nodes) {
+      const next = offset + node.length;
+      if (!started && start <= next) { range.setStart(node, Math.max(0, start - offset)); started = true; }
+      if (started && end <= next) { range.setEnd(node, Math.max(0, end - offset)); break; }
+      offset = next;
+    }
+    if (started) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  }
+
   function selectionChanged() {
     if (reviewReadOnly) return;
-    if (!composer.hidden) { floating.hidden = true; return; }
+    if (!composer.hidden) { floating.hidden = true; formatBar.hidden = true; return; }
     const next = captureSelection();
-    if (!next) { floating.hidden = true; picked = null; return; }
+    if (!next) { floating.hidden = true; formatBar.hidden = true; picked = null; return; }
     picked = next;
+    const topBound = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) + 8;
+    const posTop = Math.min(innerHeight - 48, Math.max(topBound, next.rect.top - 42));
+    const fmtCtx = !rebindThreadId ? currentFormatTarget() : null;
+    if (fmtCtx) {
+      floating.hidden = true;
+      const inStrong = Boolean(fmtCtx.startEl.closest('strong,b') && fmtCtx.startEl.closest('strong,b') === fmtCtx.endEl.closest('strong,b'));
+      const inCode = Boolean(fmtCtx.startEl.closest('code') && fmtCtx.startEl.closest('code') === fmtCtx.endEl.closest('code'));
+      fmtBoldBtn.setAttribute('aria-pressed', String(inStrong));
+      fmtCodeBtn.setAttribute('aria-pressed', String(inCode));
+      formatBar.hidden = false;
+      const barWidth = formatBar.offsetWidth || 240;
+      formatBar.style.left = Math.min(innerWidth - barWidth - 8, Math.max(8, next.rect.left + next.rect.width / 2 - barWidth / 2)) + 'px';
+      formatBar.style.top = posTop + 'px';
+      return;
+    }
+    formatBar.hidden = true;
     floating.hidden = false;
     floating.style.left = Math.min(innerWidth - 96, Math.max(8, next.rect.left + next.rect.width / 2 - 38)) + 'px';
-    floating.style.top = Math.min(innerHeight - 48, Math.max(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) + 8, next.rect.top - 42)) + 'px';
+    floating.style.top = posTop + 'px';
   }
   document.addEventListener('selectionchange', () => {
     if (!panel.contains(document.activeElement)) selectionChanged();
   });
-  window.addEventListener('scroll', () => { floating.hidden = true; }, { passive: true });
+  window.addEventListener('scroll', () => { floating.hidden = true; formatBar.hidden = true; }, { passive: true });
 
   function startComment() {
     if (reviewReadOnly) { notify(reviewDataError); return; }
@@ -5186,6 +5828,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pending = structuredClone(selection.anchors);
     picked = null;
     floating.hidden = true;
+    formatBar.hidden = true;
     openPanel();
     $('#review-draft-quote').textContent = pending.map(a => a.quote).join('\n');
     draft.value = '';
@@ -5290,6 +5933,11 @@ document.addEventListener('DOMContentLoaded', () => {
         close();
       });
       form.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+          event.preventDefault();
+          form.requestSubmit();
+          return;
+        }
         if (event.key !== 'Escape') return;
         event.preventDefault();
         event.stopPropagation();
@@ -5357,17 +6005,38 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const local = state.threads.filter(t => belongsToTopic(t, currentTopic()));
-    $('#review-count').textContent = String(state.threads.length);
+    const pendingTotal = state.threads.filter(t => !t.resolved).length;
+    const countEl = $('#review-count');
+    countEl.textContent = String(pendingTotal);
+    countEl.dataset.allDone = String(state.threads.length > 0 && pendingTotal === 0);
+    $('#review-toggle').title = state.threads.length
+      ? '待处理 ' + pendingTotal + ' / 共 ' + state.threads.length + ' 条批注'
+      : '打开批注侧栏';
     $('#review-chapter').textContent = '当前章节 ' + local.length;
     $('#review-document').textContent = '全文 ' + state.threads.length;
     $('#review-chapter').setAttribute('aria-pressed', String(scope === 'chapter' && !overlapIds));
     $('#review-document').setAttribute('aria-pressed', String(scope === 'document' && !overlapIds));
-    $('#review-filter').value = filter;
-    list.replaceChildren();
 
-    const threads = overlapIds
+    const scopedThreads = overlapIds
       ? state.threads.filter(t => overlapIds.has(t.id))
       : scope === 'chapter' ? local : state.threads;
+    const filterEl = $('#review-filter');
+    const pendingInScope = scopedThreads.filter(t => !t.resolved).length;
+    const resolvedInScope = scopedThreads.filter(t => t.resolved).length;
+    const lostInScope = scopedThreads.filter(t => t.anchors.some(a => !rangeFor(a))).length;
+    const filterCounts = {
+      all: '全部 (' + scopedThreads.length + ')',
+      pending: '待处理 (' + pendingInScope + ')',
+      resolved: '已解决 (' + resolvedInScope + ')',
+      lost: '失联 (' + lostInScope + ')'
+    };
+    for (const opt of filterEl.options) {
+      if (filterCounts[opt.value]) opt.textContent = filterCounts[opt.value];
+    }
+    filterEl.value = filter;
+    list.replaceChildren();
+
+    const threads = scopedThreads;
     const visible = filterThreads(threads);
 
     if (overlapIds) {
@@ -5486,7 +6155,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (first) card.append(renderMessage(first, thread, true));
       if (thread.messages.length > 1) {
         const discussion = element('details', 'review-discussion');
-        discussion.open = selected;
+        discussion.open = selected || expandedDiscussions.has(thread.id);
+        discussion.addEventListener('toggle', () => {
+          if (discussion.open) expandedDiscussions.add(thread.id);
+          else expandedDiscussions.delete(thread.id);
+          queueAnnotationLayout();
+        });
         discussion.append(element('summary', '', (thread.messages.length - 1) + ' 条回复'));
         thread.messages.slice(1).forEach(msg => discussion.append(renderMessage(msg, thread, false)));
         card.append(discussion);
@@ -5511,6 +6185,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (selected) {
         actions.append(button('收起', () => {
           activeId = null;
+          expandedDiscussions.delete(thread.id);
           hoveredIds.clear();
           renderThreads();
           paint();
@@ -5519,32 +6194,53 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       actions.append(button('删除', () => {
-        if (!window.confirm('删除这条批注及其全部回复？')) return;
+        const removedIndex = state.threads.indexOf(thread);
+        if (removedIndex < 0) return;
+        const removedThread = structuredClone(thread);
+        const prevActive = activeId;
         if (rebindThreadId === thread.id) cancelRebind();
         replyDrafts.delete(thread.id);
+        expandedDiscussions.delete(thread.id);
         thread.messages.forEach(m => editDrafts.delete(m.id));
-        state.threads = state.threads.filter(item => item.id !== thread.id);
+        state.threads.splice(removedIndex, 1);
         if (activeId === thread.id) activeId = null;
         hoveredIds.clear();
         changed();
         renderThreads();
         paint();
+        queueAnnotationLayout();
         $('#review-filter').focus({ preventScroll: true });
+        notify('已删除这条批注。', {
+          onUndo: () => {
+            if (state.threads.some(item => item.id === removedThread.id)) return;
+            state.threads.splice(Math.min(removedIndex, state.threads.length), 0, removedThread);
+            activeId = prevActive === removedThread.id ? removedThread.id : activeId;
+            changed();
+            renderThreads();
+            paint();
+            queueAnnotationLayout();
+          }
+        });
       }, 'review-delete'));
 
       const reply = replyDrafts.get(thread.id);
       if (reply?.open) {
         const form = element('form', 'review-reply');
         const input = element('textarea');
-        input.placeholder = '回复这条批注…';
+        input.placeholder = '回复这条批注（Ctrl/⌘ + Enter 提交）…';
         input.setAttribute('aria-label', '回复批注');
         input.required = true;
         input.value = reply.text;
         input.addEventListener('input', () => { reply.text = input.value; });
+        const closeReply = () => {
+          replyDrafts.delete(thread.id);
+          renderThreads();
+          document.getElementById(card.id)?.focus({ preventScroll: true });
+        };
         const buttons = element('div', 'review-form-actions');
         const submit = element('button', 'accent-solid', '发送回复');
         submit.type = 'submit';
-        buttons.append(button('取消', () => { replyDrafts.delete(thread.id); renderThreads(); }), submit);
+        buttons.append(button('取消', closeReply), submit);
         form.append(input, buttons);
         form.addEventListener('submit', event => {
           event.preventDefault();
@@ -5552,9 +6248,22 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!text) return;
           thread.messages.push({ id: uid(), text, createdAt: new Date().toISOString() });
           replyDrafts.delete(thread.id);
+          expandedDiscussions.add(thread.id);
           changed();
           renderThreads();
           document.getElementById(card.id)?.focus({ preventScroll: true });
+        });
+        form.addEventListener('keydown', event => {
+          if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+            event.preventDefault();
+            form.requestSubmit();
+            return;
+          }
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            closeReply();
+          }
         });
         card.append(form);
       }
@@ -5642,6 +6351,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     floating.hidden = true;
+    formatBar.hidden = true;
     if (panel.inert) return;
     event.preventDefault();
     closePanel();
@@ -5749,6 +6459,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Title & Editable Block Sync
   function syncTitle(node) {
+    if (node.classList.contains('doc-main-title')) {
+      document.title = node.textContent.trim() || '离线汇报';
+      window.syncBrandTitle?.();
+      return;
+    }
     if (!node.classList.contains('heading-text')) return;
     const target = node.closest('.topic,.case-study,.sheet');
     if (!target) return;
@@ -5759,18 +6474,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateAnchors(block, before, after, inputType) {
     const anchors = state.threads.flatMap(t => t.anchors).concat(pending || []);
+    let visualChanged = false;
     for (const anchor of anchors) {
       if (anchor.blockId === block.dataset.reviewBlock) {
+        const prevKey = (anchor.orphaned ? '1' : '0') + ':' + (anchor.quote || '');
         shiftTextAnchor(anchor, before, after, oldEdits.get(block.dataset.reviewBlock), inputType);
+        const nextKey = (anchor.orphaned ? '1' : '0') + ':' + (anchor.quote || '');
+        if (prevKey !== nextKey) visualChanged = true;
       }
     }
     oldEdits.delete(block.dataset.reviewBlock);
+    return visualChanged;
   }
 
   function setEditing(value) {
     if (reviewReadOnly) return;
     editing = value;
-    $('#review-add').disabled = !value;
     document.body.classList.toggle('review-editing', value);
     $('#review-edit').setAttribute('aria-pressed', String(value));
     $('#review-edit').textContent = value ? '完成编辑' : '编辑正文';
@@ -5787,13 +6506,97 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.getSelection()?.removeAllRanges();
     floating.hidden = true;
+    formatBar.hidden = true;
     paint();
     queueFit();
     queueAnnotationLayout();
   }
   $('#review-edit').addEventListener('click', () => setEditing(!editing));
 
+  function canSplitBlock(block) {
+    return (block.tagName === 'P' || block.tagName === 'LI') &&
+      !block.classList.contains('doc-subtitle') &&
+      !block.classList.contains('doc-eyebrow') &&
+      !block.closest('blockquote,figcaption,summary,td,th');
+  }
+
+  function splitEditableBlock(block) {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return;
+    const range = selection.getRangeAt(0);
+    if (!block.contains(range.startContainer) || !block.contains(range.endContainer)) return;
+
+    const id = block.dataset.reviewBlock;
+    const preStart = document.createRange();
+    preStart.selectNodeContents(block);
+    preStart.setEnd(range.startContainer, range.startOffset);
+    const selStart = preStart.toString().length;
+    const selEnd = selStart + range.toString().length;
+
+    if (!range.collapsed) range.deleteContents();
+    const tailRange = document.createRange();
+    tailRange.selectNodeContents(block);
+    tailRange.setStart(range.endContainer, range.endOffset);
+    const tailFrag = tailRange.extractContents();
+
+    const nextBlock = document.createElement(block.tagName.toLowerCase());
+    if (block.hasAttribute('data-rsi-text')) nextBlock.dataset.rsiText = '';
+    nextBlock.append(tailFrag);
+    for (const el of [block, nextBlock]) {
+      for (const emptyInline of [...el.querySelectorAll('strong,b,code,em,i')]) {
+        if (!emptyInline.textContent) emptyInline.remove();
+      }
+      el.normalize();
+    }
+
+    block.after(nextBlock);
+    registerBlock(nextBlock);
+    const nextId = nextBlock.dataset.reviewBlock;
+    const headText = block.textContent;
+    const tailText = nextBlock.textContent;
+
+    const anchors = state.threads.flatMap(t => t.anchors).concat(pending || []);
+    for (const anchor of anchors) {
+      if (anchor.blockId !== id || anchor.orphaned) continue;
+      if (anchor.end <= selStart) {
+        setTextAnchor(anchor, headText, anchor.start, anchor.end);
+      } else if (anchor.start >= selEnd) {
+        anchor.blockId = nextId;
+        setTextAnchor(anchor, tailText, anchor.start - selEnd, anchor.end - selEnd);
+      } else {
+        const headSlice = headText.slice(anchor.start, selStart);
+        const tailSlice = tailText.slice(0, Math.max(0, anchor.end - selEnd));
+        if (/[\p{L}\p{N}\p{S}]/u.test(headSlice)) {
+          setTextAnchor(anchor, headText, anchor.start, selStart);
+          anchor.edited = true;
+        } else if (/[\p{L}\p{N}\p{S}]/u.test(tailSlice)) {
+          anchor.blockId = nextId;
+          setTextAnchor(anchor, tailText, 0, Math.max(0, anchor.end - selEnd));
+          anchor.edited = true;
+        } else {
+          markAnchorLost(anchor, 'text-removed');
+        }
+      }
+    }
+
+    oldText.set(id, headText);
+    oldText.set(nextId, tailText);
+    oldEdits.delete(id);
+    const caret = document.createRange();
+    caret.selectNodeContents(nextBlock);
+    caret.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(caret);
+    nextBlock.focus();
+    changed();
+    paint();
+    renderThreads();
+    queueFit();
+    queueAnnotationLayout();
+  }
+
   function bindEditable(block) {
+    block.dataset.rsiBoundEditable = '1';
     const id = block.dataset.reviewBlock;
     let composing = false;
     block.addEventListener('compositionstart', () => {
@@ -5804,6 +6607,11 @@ document.addEventListener('DOMContentLoaded', () => {
       oldEdits.delete(id);
     });
     block.addEventListener('beforeinput', event => {
+      if (editing && (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak')) {
+        event.preventDefault();
+        if (!composing && !event.isComposing && canSplitBlock(block)) splitEditableBlock(block);
+        return;
+      }
       if (composing && oldEdits.has(id)) return;
       if (!composing) {
         oldText.set(id, block.textContent);
@@ -5821,14 +6629,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const commitEdit = inputType => {
       const before = oldText.get(id) ?? '', after = block.textContent;
-      updateAnchors(block, before, after, inputType);
+      const anchorChanged = updateAnchors(block, before, after, inputType);
       oldText.set(id, after);
       picked = null;
       floating.hidden = true;
+      formatBar.hidden = true;
       syncTitle(block);
       changed();
       paint();
-      renderThreads();
+      if (anchorChanged) renderThreads();
       queueAnnotationLayout();
     };
     block.addEventListener('input', event => { if (!composing && !event.isComposing) commitEdit(event.inputType); });
@@ -5841,17 +6650,68 @@ document.addEventListener('DOMContentLoaded', () => {
     block.addEventListener('paste', event => {
       if (!editing) return;
       event.preventDefault();
-      document.execCommand('insertText', false, event.clipboardData.getData('text/plain').replace(/\r?\n/g, ' '));
+      const plain = event.clipboardData.getData('text/plain').replace(/\r?\n/g, ' ');
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      oldText.set(id, block.textContent);
+      const range = sel.getRangeAt(0);
+      if (block.contains(range.startContainer) && block.contains(range.endContainer)) {
+        const pre = document.createRange();
+        pre.selectNodeContents(block);
+        pre.setEnd(range.startContainer, range.startOffset);
+        const s = pre.toString().length;
+        oldEdits.set(id, { start: s, end: s + range.toString().length });
+        range.deleteContents();
+        const textNode = document.createTextNode(plain);
+        range.insertNode(textNode);
+        range.setStartAfter(textNode);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        block.normalize();
+        commitEdit('insertFromPaste');
+      }
     });
     block.addEventListener('keydown', event => {
-      if (editing && event.key === 'Enter' && !event.isComposing) {
-        event.preventDefault();
-        document.execCommand('insertText', false, ' ');
+      if (!editing || event.isComposing) return;
+      if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+        const key = event.key.toLowerCase();
+        if (key === 'b' && canFormatBlock(block)) {
+          event.preventDefault();
+          applyInlineFormat('strong');
+          return;
+        }
+        if (key === 'e' && canFormatBlock(block)) {
+          event.preventDefault();
+          applyInlineFormat('code');
+          return;
+        }
+      }
+      if (event.key === 'Backspace' && canSplitBlock(block) && block.textContent.length === 0) {
+        const prev = block.previousElementSibling;
+        if (prev && prev.tagName === block.tagName && prev.matches('[data-review-block]')) {
+          event.preventDefault();
+          unregisterSubtree(block);
+          block.remove();
+          const caret = document.createRange();
+          caret.selectNodeContents(prev);
+          caret.collapse(false);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(caret);
+          prev.focus();
+          changed();
+          paint();
+          queueFit();
+          queueAnnotationLayout();
+        }
       }
     });
     block.addEventListener('drop', event => { if (editing) event.preventDefault(); });
     block.addEventListener('click', event => { if (editing && event.target.closest('a')) event.preventDefault(); });
-    block.addEventListener('blur', () => { if (editing && !panel.hidden) renderThreads(); });
+    block.addEventListener('blur', () => {
+      if (editing && !panel.hidden && state.threads.some(t => t.anchors.some(a => a.blockId === id))) renderThreads();
+    });
   }
   for (const block of blocks) bindEditable(block);
 
@@ -5863,7 +6723,10 @@ document.addEventListener('DOMContentLoaded', () => {
     blocks.push(block);
     byId.set(id, block);
     oldText.set(id, block.textContent);
-    bindEditable(block);
+    if (!block.dataset.rsiBoundEditable) {
+      block.dataset.rsiBoundEditable = '1';
+      bindEditable(block);
+    }
     if (editing) {
       block.setAttribute('contenteditable', 'true');
       block.setAttribute('spellcheck', 'false');
@@ -5871,6 +6734,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   function unregisterSubtree(root) {
+    const snapshots = [];
     for (const leaf of [root, ...root.querySelectorAll('[data-review-block]')]) {
       if (!leaf.dataset?.reviewBlock) continue;
       const id = leaf.dataset.reviewBlock;
@@ -5880,10 +6744,41 @@ document.addEventListener('DOMContentLoaded', () => {
       oldText.delete(id);
       for (const anchor of state.threads.flatMap(t => t.anchors).concat(pending || [])) {
         if (anchor.blockId === id) {
+          snapshots.push({ anchor, orphaned: anchor.orphaned, reason: anchor.reason });
           anchor.orphaned = true;
           anchor.reason = 'paragraph-removed';
         }
       }
+    }
+    return snapshots;
+  }
+
+  function restoreSubtree(root, snapshots = []) {
+    for (const leaf of [root, ...root.querySelectorAll('[data-review-block]')]) {
+      if (!leaf.dataset?.reviewBlock) continue;
+      const id = leaf.dataset.reviewBlock;
+      if (!byId.has(id)) {
+        blocks.push(leaf);
+        byId.set(id, leaf);
+        oldText.set(id, leaf.textContent);
+        if (!leaf.dataset.rsiBoundEditable) {
+          leaf.dataset.rsiBoundEditable = '1';
+          bindEditable(leaf);
+        }
+      }
+      if (editing) {
+        leaf.setAttribute('contenteditable', 'true');
+        leaf.setAttribute('spellcheck', 'false');
+      } else {
+        leaf.removeAttribute('contenteditable');
+        leaf.removeAttribute('spellcheck');
+      }
+    }
+    for (const snap of snapshots) {
+      if (snap.orphaned) snap.anchor.orphaned = snap.orphaned;
+      else delete snap.anchor.orphaned;
+      if (snap.reason) snap.anchor.reason = snap.reason;
+      else delete snap.anchor.reason;
     }
   }
 
@@ -5896,8 +6791,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (zoomed && zoomPlaceholder) zoomPlaceholder.replaceWith(zoomed.node.cloneNode(true));
 
     for (const mark of copy.querySelectorAll('mark[data-review-mark]')) mark.replaceWith(...mark.childNodes);
+    for (const wrap of copy.querySelectorAll('[data-rsi-unwrap]')) {
+      wrap.replaceWith(...wrap.childNodes);
+    }
     for (const shell of copy.querySelectorAll('.report-zoom-shell')) {
-      shell.replaceWith(...[...shell.children].filter(c => !c.classList.contains('report-zoom-tools')));
+      shell.replaceWith(...[...shell.children].filter(c => !c.classList.contains('report-zoom-tools') && !c.classList.contains('report-card-head')));
     }
     clearReportRenderOutputs(copy);
     for (const chart of [copy, ...copy.querySelectorAll('.rsi-chart')]) {
@@ -5913,9 +6811,11 @@ document.addEventListener('DOMContentLoaded', () => {
       topic.classList.remove('current');
       topic.removeAttribute('data-parent-chapter');
     }
-    for (const editable of [copy, ...copy.querySelectorAll('[contenteditable]')]) {
+    for (const editable of [copy, ...copy.querySelectorAll('[contenteditable],[data-rsi-bound-editable],[data-rsi-tabs-input-bound]')]) {
       editable.removeAttribute('contenteditable');
       editable.removeAttribute('spellcheck');
+      editable.removeAttribute('data-rsi-bound-editable');
+      editable.removeAttribute('data-rsi-tabs-input-bound');
     }
     for (const gif of copy.querySelectorAll('details.rsi-gif')) {
       gif.open = false;
@@ -5947,8 +6847,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       ol.append(li);
     }
-    const first = ol.querySelector('a');
-    if (first) doc.querySelector('.site-brand').setAttribute('href', first.getAttribute('href'));
+    doc.querySelector('.site-brand')?.setAttribute('href', '#document');
     doc.querySelector('.sidebar nav').replaceChildren(ol);
   }
 
@@ -5959,15 +6858,26 @@ document.addEventListener('DOMContentLoaded', () => {
     clean.querySelector('.reading').replaceWith(cleanReading);
     rebuildSavedNavigation(cleanReading, clean);
 
-    for (const id of ['font-size-select', 'line-height-select']) {
-      for (const option of clean.getElementById(id).options) {
-        option.toggleAttribute('selected', option.value === $('#' + id).value);
+    const docTitle = document.title.trim() || '离线汇报';
+    clean.title = docTitle;
+    const brandStrong = clean.querySelector('.site-brand strong');
+    if (brandStrong) brandStrong.textContent = docTitle;
+
+    for (const id of ['font-size-select', 'line-height-select', 'page-width-select']) {
+      const targetSel = clean.getElementById(id);
+      const liveSel = $('#' + id);
+      if (!targetSel || !liveSel) continue;
+      for (const option of targetSel.options) {
+        option.toggleAttribute('selected', option.value === liveSel.value);
       }
     }
     clean.querySelector('meta[name="rsi-file-revision"]').content = fileRevision;
     clean.getElementById('rsi-review-data').textContent = escapeJSON({
       version: 4,
-      preferences: { viewMode: reviewLayout },
+      preferences: {
+        viewMode: reviewLayout,
+        pageWidth: $('#page-width-select')?.value === 'wide' ? 'wide' : 'standard'
+      },
       threads: state.threads
     });
     return '<!DOCTYPE html>\n' + clean.documentElement.outerHTML;
@@ -6266,7 +7176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  for (const id of ['font-size-select', 'line-height-select']) $('#' + id).addEventListener('change', changed);
+  for (const id of ['font-size-select', 'line-height-select', 'page-width-select']) $('#' + id)?.addEventListener('change', changed);
 
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.altKey && (event.code === 'KeyM' || event.key.toLowerCase() === 'm')) {
@@ -6305,6 +7215,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!zoomed) return;
     const previous = zoomed;
     zoomed = null;
+    if (previous.gifWasClosed && previous.gif) previous.gif.open = false;
     previous.marker.replaceWith(previous.node);
     previous.shell.style.minHeight = '';
     queueFit();
@@ -6317,12 +7228,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const title = node.dataset.zoomTitle || node.getAttribute('aria-label') ||
       node.querySelector('figcaption')?.textContent.trim() ||
       [topic?.dataset.tocNumber, topic?.dataset.title].filter(Boolean).join(' ') || '放大查看';
+    const gif = node.querySelector('details.rsi-gif');
+    const gifWasClosed = Boolean(gif && !gif.open);
     const marker = element('div', 'report-zoom-placeholder');
     marker.style.height = node.getBoundingClientRect().height + 'px';
     node.before(marker);
-    zoomed = { node, shell, trigger, marker };
+    zoomed = { node, shell, trigger, marker, gif, gifWasClosed };
     $('#report-zoom-title').textContent = title;
     zoomStage.append(node);
+    if (gifWasClosed && gif) gif.open = true;
     zoomDialog.showModal();
     $('.report-zoom-content', zoomDialog).scrollTop = 0;
     $('#report-zoom-close').focus();
@@ -6340,12 +7254,38 @@ document.addEventListener('DOMContentLoaded', () => {
   function attachZoom(node) {
     if (!node || node.closest('[data-review-block],.report-zoom-shell')) return;
     const shell = element('div', 'report-zoom-shell'), zTools = element('div', 'report-zoom-tools');
+    zTools.dataset.rsiRuntime = '';
     const trigger = button('⤢ 放大', () => openZoom(node, shell, trigger), 'report-zoom-button');
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.title = '放大查看';
-    node.before(shell);
     zTools.append(trigger);
-    shell.append(zTools, node);
+
+    if (node.matches('.rsi-chart')) {
+      const cap = node.querySelector(':scope > figcaption');
+      if (cap) {
+        const head = element('div', 'rsi-chart-head');
+        head.dataset.rsiUnwrap = '';
+        cap.before(head);
+        head.append(cap, zTools);
+      } else {
+        const head = element('div', 'report-card-head');
+        head.dataset.rsiRuntime = '';
+        head.append(element('span', 'report-card-title', node.dataset.zoomTitle || '数据条形图'), zTools);
+        node.prepend(head);
+      }
+      node.before(shell);
+      shell.append(node);
+      return;
+    }
+
+    const head = element('div', 'report-card-head');
+    head.dataset.rsiRuntime = '';
+    const label = node.dataset.zoomTitle || node.getAttribute('aria-label') ||
+      (node.querySelector('details.rsi-gif') ? 'GIF 动图' : node.querySelector('video') ? '内嵌视频' : node.querySelector('img') ? '内嵌图片' : '数据表格');
+    head.append(element('span', 'report-card-title', label), zTools);
+    shell.classList.add('has-card-head');
+    node.before(shell);
+    shell.append(head, node);
   }
 
   // Unified Structured Components & Authoring Controls
@@ -6371,7 +7311,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return table;
   }
 
-  function hydrateTableTools(item) {
+  function hydrateTableTools(item, { allowColumnEdit = true } = {}) {
     const wrap = item.querySelector('.table-wrap');
     const table = wrap?.querySelector('table');
     if (!wrap || !table || wrap.querySelector('.rsi-table-tools')) return;
@@ -6388,31 +7328,66 @@ document.addEventListener('DOMContentLoaded', () => {
       table.dispatchEvent(new Event('input', { bubbles: true }));
       changed();
     });
-    const addCol = button('＋ 添加列', () => {
-      if (table.rows[0].cells.length >= 10) { notify('单表最多建议 10 列。'); return; }
-      if (table.tHead?.rows[0]) {
-        const th = textLeaf('th', '新列');
-        th.scope = 'col';
-        table.tHead.rows[0].append(th);
-        registerBlock(th);
-      }
-      for (const row of table.tBodies[0].rows) {
-        const td = textLeaf('td', '—');
-        row.append(td);
-        registerBlock(td);
-      }
-      changed();
-    });
     const delRow = button('－ 删除末行', () => {
       const rows = table.tBodies[0].rows;
       if (rows.length <= 1) { notify('表格至少保留一行数据。'); return; }
       const last = rows[rows.length - 1];
-      unregisterSubtree(last);
+      const snapshots = unregisterSubtree(last);
       last.remove();
       table.dispatchEvent(new Event('input', { bubbles: true }));
       changed(); paint(); renderThreads();
-    });
-    bar.append(addRow, addCol, delRow);
+      notify('已删除表格末行。', {
+        onUndo: () => {
+          table.tBodies[0].append(last);
+          restoreSubtree(last, snapshots);
+          table.dispatchEvent(new Event('input', { bubbles: true }));
+          changed(); paint(); renderThreads();
+        }
+      });
+    }, 'rsi-table-danger');
+    bar.append(addRow, delRow);
+    if (allowColumnEdit) {
+      const addCol = button('＋ 添加列', () => {
+        if (table.rows[0].cells.length >= 10) { notify('单表最多建议 10 列。'); return; }
+        if (table.tHead?.rows[0]) {
+          const th = textLeaf('th', '新列');
+          th.scope = 'col';
+          table.tHead.rows[0].append(th);
+          registerBlock(th);
+        }
+        for (const row of table.tBodies[0].rows) {
+          const td = textLeaf('td', '—');
+          row.append(td);
+          registerBlock(td);
+        }
+        changed();
+      });
+      const delCol = button('－ 删除末列', () => {
+        const colCount = table.tHead?.rows[0]?.cells.length || table.tBodies[0]?.rows[0]?.cells.length || 0;
+        if (colCount <= 2) { notify('表格至少保留两列。'); return; }
+        const removedCells = [];
+        const allSnapshots = [];
+        for (const row of [...(table.tHead?.rows || []), ...(table.tBodies[0]?.rows || [])]) {
+          const cell = row.cells[row.cells.length - 1];
+          if (!cell) continue;
+          allSnapshots.push(...unregisterSubtree(cell));
+          removedCells.push({ row, cell });
+          cell.remove();
+        }
+        changed(); paint(); renderThreads();
+        notify('已删除表格末列。', {
+          onUndo: () => {
+            for (const { row, cell } of removedCells) {
+              row.append(cell);
+              restoreSubtree(cell);
+            }
+            restoreSubtree(table, allSnapshots);
+            changed(); paint(); renderThreads();
+          }
+        });
+      }, 'rsi-table-danger');
+      bar.append(addCol, delCol);
+    }
     wrap.append(bar);
   }
 
@@ -6425,11 +7400,13 @@ document.addEventListener('DOMContentLoaded', () => {
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', '内容页签');
     let tabs = [];
+    let currentTabIndex = 0;
 
     function activate(index) {
       const panels = getPanels();
+      currentTabIndex = Math.max(0, Math.min(panels.length - 1, index));
       panels.forEach((panel, pos) => {
-        const selected = pos === index;
+        const selected = pos === currentTabIndex;
         panel.hidden = !selected;
         if (tabs[pos]) {
           tabs[pos].setAttribute('aria-selected', String(selected));
@@ -6437,6 +7414,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       queueFit();
+      queueAnnotationLayout();
     }
 
     function syncTabsBar(activeIndex = 0) {
@@ -6450,9 +7428,9 @@ document.addEventListener('DOMContentLoaded', () => {
         panel.setAttribute('aria-labelledby', tab.id);
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-controls', panel.id);
-        label?.addEventListener('input', () => { tab.textContent = label.textContent || '页签 ' + (index + 1); });
         return tab;
       });
+      const tabTools = element('div', 'rsi-tab-tools');
       const addTabBtn = button('＋ 页签', () => {
         if (getPanels().length >= 6) { notify('同一组件最多建议 6 个页签。'); return; }
         const idx = getPanels().length + 1;
@@ -6470,8 +7448,44 @@ document.addEventListener('DOMContentLoaded', () => {
         changed();
         requestAnimationFrame(() => h4.focus());
       }, 'rsi-tab-add');
-      bar.replaceChildren(...tabs, addTabBtn);
+      const delTabBtn = button('－ 删除当前页签', () => {
+        const curPanels = getPanels();
+        if (curPanels.length <= 2) { notify('多页签面板至少保留两个页签。'); return; }
+        const idx = Math.min(currentTabIndex, curPanels.length - 1);
+        const targetPanel = curPanels[idx];
+        const nextSibling = targetPanel.nextSibling;
+        const snapshots = unregisterSubtree(targetPanel);
+        targetPanel.remove();
+        syncTabsBar(Math.max(0, idx - 1));
+        changed(); paint(); renderThreads();
+        notify('已删除当前页签。', {
+          onUndo: () => {
+            if (nextSibling && nextSibling.parentNode === item) item.insertBefore(targetPanel, nextSibling);
+            else {
+              const removeBar = item.querySelector(':scope > .rsi-component-bar');
+              if (removeBar) removeBar.before(targetPanel);
+              else item.append(targetPanel);
+            }
+            restoreSubtree(targetPanel, snapshots);
+            syncTabsBar(idx);
+            changed(); paint(); renderThreads();
+          }
+        });
+      }, 'rsi-tab-del');
+      tabTools.append(addTabBtn, delTabBtn);
+      bar.replaceChildren(...tabs, tabTools);
       activate(Math.min(activeIndex, panels.length - 1));
+    }
+
+    if (!item.dataset.rsiTabsInputBound) {
+      item.dataset.rsiTabsInputBound = '1';
+      item.addEventListener('input', event => {
+        const h4 = event.target?.closest?.('[data-rsi-tab] > h4');
+        if (!h4) return;
+        const panel = h4.closest('[data-rsi-tab]');
+        const idx = getPanels().indexOf(panel);
+        if (idx >= 0 && tabs[idx]) tabs[idx].textContent = h4.textContent.trim() || '页签 ' + (idx + 1);
+      });
     }
 
     bar.addEventListener('keydown', event => {
@@ -6489,11 +7503,21 @@ document.addEventListener('DOMContentLoaded', () => {
     syncTabsBar(0);
   }
 
+  function parseChartNumber(raw) {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) return NaN;
+    const direct = Number(trimmed);
+    if (Number.isFinite(direct)) return direct;
+    const normalized = trimmed.replace(/,/g, '');
+    const match = normalized.match(/^[¥$€£]?\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)\s*(?:[%％‰]|ms|s|次|条|分|人|项|倍|GB|MB|KB|KiB|MiB)?$/i);
+    return match ? Number(match[1]) : NaN;
+  }
+
   function hydrateChart(item) {
     const figure = item.querySelector('.rsi-chart') || item;
     const table = item.querySelector('table');
     const wrap = table.closest('.table-wrap');
-    hydrateTableTools(item);
+    hydrateTableTools(item, { allowColumnEdit: false });
 
     const bars = element('div', 'rsi-chart-bars');
     bars.dataset.rsiRuntime = '';
@@ -6525,22 +7549,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const entries = [...table.tBodies[0].rows].map(row => {
         const label = row.cells[0]?.textContent || '';
         const raw = (row.cells[1]?.textContent || '').trim();
-        return { label, value: raw ? Number(raw) : NaN };
+        return { label, raw, value: parseChartNumber(raw) };
       });
       const valid = entries.filter(e => Number.isFinite(e.value) && e.value >= 0);
       const display = sortedDesc ? [...valid].sort((a, b) => b.value - a.value) : valid;
       const max = valid.reduce((largest, entry) => Math.max(largest, entry.value), 0);
-      bars.replaceChildren(...display.map(({ label, value }) => {
+      bars.replaceChildren(...display.map(({ label, raw, value }) => {
         const row = element('div', 'rsi-chart-row');
         const track = element('span', 'rsi-chart-track');
         const bar = element('span', 'rsi-chart-bar');
         bar.style.width = (max > 0 ? (value / max) * 100 : 0) + '%';
         track.append(bar);
-        row.append(element('span', 'rsi-chart-label', label), track, element('span', 'rsi-chart-value', String(value)));
+        row.append(element('span', 'rsi-chart-label', label), track, element('span', 'rsi-chart-value', raw || String(value)));
         return row;
       }));
       if (valid.length !== entries.length) {
-        bars.append(element('p', 'rsi-component-status', '图表使用非负数值，请检查表格第二列数字。'));
+        bars.append(element('p', 'rsi-component-status', '图表使用非负数值（支持 % 与千分位逗号），请检查表格第二列数字。'));
       }
     }
     wrap.before(bars, foot);
@@ -6725,14 +7749,29 @@ document.addEventListener('DOMContentLoaded', () => {
         changed(); queueFit(); queueAnnotationLayout();
       });
       const remove = button('移除此组件', () => {
-        if (!window.confirm('移除此组件？相关批注仍会保留在侧栏中。')) return;
-        unregisterSubtree(item);
+        const parent = item.parentNode;
+        const nextSibling = item.nextSibling;
+        const snapshots = unregisterSubtree(item);
         item.remove();
         changed();
         paint();
         renderThreads();
+        queueFit();
         queueAnnotationLayout();
-        $('#review-add').focus();
+        $('#review-edit').focus({ preventScroll: true });
+        notify('已移除组件（关联批注仍安全保留）。', {
+          onUndo: () => {
+            if (!parent?.isConnected) return;
+            if (nextSibling && nextSibling.parentNode === parent) parent.insertBefore(item, nextSibling);
+            else parent.append(item);
+            restoreSubtree(item, snapshots);
+            changed();
+            paint();
+            renderThreads();
+            queueFit();
+            queueAnnotationLayout();
+          }
+        });
       }, 'rsi-component-remove');
       bar.append(moveUp, moveDown, remove);
       item.append(bar);
@@ -6750,32 +7789,114 @@ document.addEventListener('DOMContentLoaded', () => {
     attachZoom(node);
   }
 
-  // Inline Quick Authoring Bar at bottom of each Topic + Chapter Add/Delete
+  // Chapter Header Authoring Tools (Clear Chapter-level Scope)
+  function attachChapterAuthorBar(sheet) {
+    const heading = sheet.querySelector(':scope > .section-heading');
+    if (!heading || heading.querySelector(':scope > .section-author-tools')) return;
+    const bar = element('div', 'section-author-tools');
+    bar.dataset.rsiRuntime = '';
+    bar.append(
+      button('＋ 新增小节', () => {
+        const lastTopic = [...sheet.querySelectorAll(':scope > .topic')].at(-1);
+        addNewTopicAfter(lastTopic, sheet);
+      }),
+      button('＋ 新增章节', () => addNewChapterAfter(sheet)),
+      button('删除本章', () => removeChapter(sheet), 'chapter-delete-btn')
+    );
+    heading.append(bar);
+  }
+
+  // Inline Quick Authoring Bar at bottom of each Topic (Topic-level Scope)
   function attachTopicAuthorBar(topic) {
     if (topic.querySelector(':scope > .topic-author-bar')) return;
     const bar = element('div', 'topic-author-bar');
     bar.dataset.rsiRuntime = '';
     bar.append(element('span', 'topic-author-label', '快捷插入：'));
-    for (const [key, label] of [['text', '＋ 段落'], ['columns', '＋ 双栏'], ['details', '＋ 折叠'], ['tabs', '＋ 页签'], ['table', '＋ 表格'], ['chart', '＋ 图表'], ['image', '＋ 媒体']]) {
+    for (const [key, label] of [['text', '＋ 段落'], ['callout', '＋ 提示框'], ['columns', '＋ 双栏'], ['details', '＋ 折叠'], ['tabs', '＋ 页签'], ['table', '＋ 表格'], ['chart', '＋ 图表'], ['image', '＋ 媒体']]) {
       bar.append(button(label, () => quickInsertInto(topic, key)));
     }
-    const manage = element('span', 'topic-Manage-group');
+    const manage = element('span', 'topic-manage-group');
     manage.append(
-      button('＋ 新增章节', () => addNewChapterAfter(topic.closest('.sheet'))),
-      button('删除本章', () => removeChapter(topic.closest('.sheet')), 'topic-delete-btn')
+      button('＋ 新增小节', () => addNewTopicAfter(topic, topic.closest('.sheet'))),
+      button('删除本节', () => removeTopic(topic), 'topic-delete-btn')
     );
     bar.append(manage);
     topic.append(bar);
   }
 
+  for (const sheet of document.querySelectorAll('.reading .sheet')) attachChapterAuthorBar(sheet);
   for (const topic of document.querySelectorAll('.reading .topic')) attachTopicAuthorBar(topic);
+
+  function addNewTopicAfter(refTopic, parentSheet) {
+    const sheet = parentSheet || refTopic?.closest('.sheet');
+    if (!sheet) return;
+    const topicId = sheet.id + '-t' + uid().slice(0, 6);
+    const topic = element('div', 'topic');
+    topic.id = topicId;
+    topic.dataset.anchor = topicId;
+    topic.dataset.title = '新小节标题';
+    const tHeading = element('div', 'heading');
+    const h3 = element('h3', 'topic-title');
+    const chNo = element('span', 'chapter-no', '');
+    const tText = element('span', 'heading-text', '新小节标题');
+    h3.append(chNo, ' ', tText);
+    tHeading.append(h3);
+    const p = element('p', '', '在此输入新小节正文，或使用下方快捷栏插入结构化组件。');
+    topic.append(tHeading, p);
+    if (refTopic && refTopic.parentNode === sheet) refTopic.after(topic);
+    else sheet.append(topic);
+    registerBlock(tText);
+    registerBlock(p);
+    attachTopicAuthorBar(topic);
+    window.rebuildTOC?.();
+    const allTopics = [...document.querySelectorAll('.reading .topic')];
+    window.showTopic?.(allTopics.indexOf(topic), topic);
+    changed();
+    requestAnimationFrame(() => tText.focus());
+  }
+
+  function removeTopic(topic) {
+    const sheet = topic.closest('.sheet');
+    if (!sheet) return;
+    const sheetTopics = [...sheet.querySelectorAll(':scope > .topic')];
+    if (sheetTopics.length <= 1) {
+      notify('本章仅剩一个小节；如需删除整章，请点击章节标题右侧“删除本章”。');
+      return;
+    }
+    const allTopicsBefore = [...document.querySelectorAll('.reading .topic')];
+    const targetIdx = Math.max(0, allTopicsBefore.indexOf(topic) - 1);
+    const nextSibling = topic.nextSibling;
+    const snapshots = unregisterSubtree(topic);
+    topic.remove();
+    window.rebuildTOC?.();
+    window.showTopic?.(targetIdx);
+    changed();
+    paint();
+    renderThreads();
+    queueAnnotationLayout();
+    notify('已删除小节（关联批注仍安全保留）。', {
+      onUndo: () => {
+        if (!sheet.isConnected) return;
+        if (nextSibling && nextSibling.parentNode === sheet) sheet.insertBefore(topic, nextSibling);
+        else sheet.append(topic);
+        restoreSubtree(topic, snapshots);
+        window.rebuildTOC?.();
+        const allTopicsAfter = [...document.querySelectorAll('.reading .topic')];
+        window.showTopic?.(allTopicsAfter.indexOf(topic), topic);
+        changed();
+        paint();
+        renderThreads();
+        queueAnnotationLayout();
+      }
+    });
+  }
 
   function addNewChapterAfter(refSheet) {
     const idBase = 'section-' + uid().slice(0, 6);
     const topicId = idBase + '-main';
     const sheet = element('section', 'sheet');
     sheet.id = idBase;
-    sheet.dataset.title = '新章节';
+    sheet.dataset.title = '新章节标题';
 
     const secHeading = element('div', 'section-heading');
     const h2 = element('h2', 'section-title');
@@ -6805,6 +7926,7 @@ document.addEventListener('DOMContentLoaded', () => {
     registerBlock(titleSpan);
     registerBlock(tText);
     registerBlock(p);
+    attachChapterAuthorBar(sheet);
     attachTopicAuthorBar(topic);
     window.rebuildTOC?.();
     const allTopics = [...document.querySelectorAll('.reading .topic')];
@@ -6813,15 +7935,25 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(() => tText.focus());
   }
 
-  function removeChapter(sheet) {
+  async function removeChapter(sheet) {
     const allSheets = [...document.querySelectorAll('.reading .sheet')];
     if (allSheets.length <= 1) { notify('文档至少需要保留一个章节。'); return; }
-    if (!window.confirm('确认删除整个章节“' + (sheet.dataset.title || '') + '”？章节内关联的批注将保留在侧栏并标为失联。')) return;
-    const idx = Math.max(0, allSheets.indexOf(sheet) - 1);
+    const confirmed = await askConfirm({
+      title: '删除整个章节？',
+      body: '确认删除“' + (sheet.dataset.title || '未命名章节') + '”及其包含的全部小节？章节内关联的批注仍会保留在侧栏并标为失联。',
+      confirmText: '确认删除本章'
+    });
+    if (!confirmed) return;
+    const allTopicsBefore = [...document.querySelectorAll('.reading .topic')];
+    const firstRemovedTopicIdx = allTopicsBefore.findIndex(t => sheet.contains(t));
     unregisterSubtree(sheet);
     sheet.remove();
     window.rebuildTOC?.();
-    window.showTopic?.(idx);
+    const survivingTopics = [...document.querySelectorAll('.reading .topic')];
+    const targetTopicIdx = firstRemovedTopicIdx > 0
+      ? Math.min(firstRemovedTopicIdx - 1, survivingTopics.length - 1)
+      : 0;
+    window.showTopic?.(Math.max(0, targetTopicIdx));
     changed();
     paint();
     renderThreads();
@@ -6881,9 +8013,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function selectInsertKind(val) {
     kind.value = val;
-    kindCards.forEach(c => c.setAttribute('aria-checked', String(c.dataset.kind === val)));
+    kindCards.forEach(c => {
+      const checked = c.dataset.kind === val;
+      c.setAttribute('aria-checked', String(checked));
+      c.tabIndex = checked ? 0 : -1;
+    });
     tuneInsert();
   }
+
+  kindGrid.addEventListener('keydown', event => {
+    const idx = kindCards.indexOf(document.activeElement);
+    if (idx < 0) return;
+    const cols = getComputedStyle(kindGrid).gridTemplateColumns.split(' ').length || 2;
+    const last = kindCards.length - 1;
+    let next = -1;
+    if (event.key === 'ArrowRight') next = (idx + 1) % kindCards.length;
+    else if (event.key === 'ArrowLeft') next = (idx + last) % kindCards.length;
+    else if (event.key === 'ArrowDown') next = Math.min(last, idx + cols);
+    else if (event.key === 'ArrowUp') next = Math.max(0, idx - cols);
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = last;
+    if (next < 0) return;
+    event.preventDefault();
+    selectInsertKind(kindCards[next].dataset.kind);
+    kindCards[next].focus();
+  });
 
   function tuneInsert() {
     for (const [value, selector] of [['image', '.media-fields'], ['table', '.table-fields']]) {
@@ -6908,9 +8062,21 @@ document.addEventListener('DOMContentLoaded', () => {
   kind.addEventListener('change', () => selectInsertKind(kind.value));
   insertCancel.addEventListener('click', () => insertDialog.close());
   insertDialog.addEventListener('cancel', event => { if (insertButton.disabled) event.preventDefault(); });
-  insertDialog.addEventListener('close', () => { targetInsertTopic = null; $('#review-add').focus(); });
+  insertDialog.addEventListener('click', event => {
+    if (event.target !== insertDialog || insertButton.disabled) return;
+    const r = insertDialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) insertDialog.close();
+  });
+  let lastInsertTrigger = null;
+  insertDialog.addEventListener('close', () => {
+    targetInsertTopic = null;
+    const target = lastInsertTrigger?.isConnected ? lastInsertTrigger : $('#review-edit');
+    lastInsertTrigger = null;
+    target?.focus({ preventScroll: true });
+  });
 
   function openInsertDialog(preselected = 'columns', topicOverride = null) {
+    lastInsertTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     targetInsertTopic = topicOverride || currentTopic();
     insertForm.reset();
     errorLine.textContent = '';
@@ -6941,8 +8107,6 @@ document.addEventListener('DOMContentLoaded', () => {
       item.scrollIntoView({ block: 'nearest' });
     });
   }
-
-  $('#review-add').addEventListener('click', () => openInsertDialog('columns', currentTopic()));
 
   insertForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -6981,9 +8145,10 @@ document.addEventListener('DOMContentLoaded', () => {
     clean.querySelector('meta[name="rsi-document-id"]').content = uid();
     clean.querySelector('meta[name="rsi-file-revision"]').content = uid();
     clean.querySelector('.site-brand strong').textContent = clean.title;
+    clean.querySelector('.site-brand')?.setAttribute('href', '#document');
     clean.getElementById('breadcrumb').textContent = '1.1 核心场景与定位';
     clean.getElementById('rail-progress').textContent = '01 / 06';
-    clean.getElementById('page-progress').textContent = '01 / 06';
+    clean.getElementById('page-progress').innerHTML = '<span class="progress-current">01</span><span class="progress-sep">/</span><span class="progress-total">06</span>';
 
     const heroTitle = clean.querySelector('.doc-main-title');
     if (heroTitle) heroTitle.textContent = '在此输入汇报主标题';
@@ -7048,7 +8213,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     rebuildSavedNavigation(reading, clean);
     for (const block of clean.querySelectorAll('[data-review-block]')) block.removeAttribute('data-review-block');
-    clean.getElementById('rsi-review-data').textContent = '{"version":4,"preferences":{"viewMode":"list"},"threads":[]}';
+    const blankWidth = clean.getElementById('page-width-select');
+    if (blankWidth) {
+      for (const option of blankWidth.options) option.toggleAttribute('selected', option.value === 'standard');
+    }
+    clean.getElementById('rsi-review-data').textContent = '{"version":4,"preferences":{"viewMode":"list","pageWidth":"standard"},"threads":[]}';
     download('<!DOCTYPE html>\n' + clean.documentElement.outerHTML, '离线汇报-空白模板.html', 'text/html;charset=utf-8');
     $('#review-save-menu').open = false;
     notify('已生成并下载空白模板。');
