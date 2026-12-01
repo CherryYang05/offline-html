@@ -2917,6 +2917,10 @@ body:not(.review-anchored) .review-thread:is(.selected, .is-hovered)::before {
   background: var(--accent);
 }
 
+body:not(.review-anchored) .review-thread.resolved::before {
+  left: 0;
+}
+
 body:not(.review-anchored) .review-thread.resolved:is(.selected, .is-hovered)::before {
   background: var(--border-strong);
 }
@@ -3052,11 +3056,12 @@ body:not(.review-anchored) .review-thread.resolved:is(.selected, .is-hovered)::b
   overflow-wrap: anywhere;
   max-height: 4.6em;
   overflow: auto;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
 }
 
-.review-panel :is(button.review-quote:hover, .is-hovered .review-quote, .selected .review-quote) {
-  border-left-color: var(--accent);
-  background: var(--accent-soft);
+.review-panel button.review-quote:hover {
+  border-left-color: var(--ink-secondary);
+  background: var(--bg-muted);
   color: var(--ink-strong);
 }
 
@@ -3145,11 +3150,10 @@ body:not(.review-anchored) .review-thread.resolved {
   color: var(--resolved-ink);
 }
 
-.review-thread.resolved:hover .review-quote,
 .review-thread.resolved button.review-quote:hover {
   color: var(--ink-body);
-  border-left-color: var(--border-strong);
-  background: #E5ECEB;
+  border-left-color: var(--ink-muted);
+  background: #E6ECEC;
 }
 
 .review-thread.resolved .review-message-main > p {
