@@ -3044,7 +3044,7 @@ body:not(.review-anchored) .review-thread.resolved:is(.selected, .is-hovered)::b
   margin: 0;
   padding: 5px 10px;
   border: 0;
-  border-left: 2.5px solid var(--border-strong);
+  border-left: 2.5px solid var(--border-default);
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   background: var(--bg-subtle);
   color: var(--ink-secondary);
@@ -3056,11 +3056,11 @@ body:not(.review-anchored) .review-thread.resolved:is(.selected, .is-hovered)::b
   overflow-wrap: anywhere;
   max-height: 4.6em;
   overflow: auto;
-  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
+  transition: background-color var(--motion-fast), color var(--motion-fast);
 }
 
 .review-panel button.review-quote:hover {
-  border-left-color: var(--ink-secondary);
+  border-left-color: var(--border-default);
   background: var(--bg-muted);
   color: var(--ink-strong);
 }
@@ -3152,7 +3152,7 @@ body:not(.review-anchored) .review-thread.resolved {
 
 .review-thread.resolved button.review-quote:hover {
   color: var(--ink-body);
-  border-left-color: var(--ink-muted);
+  border-left-color: var(--border-default);
   background: #E6ECEC;
 }
 
