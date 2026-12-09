@@ -1359,13 +1359,23 @@ strong {
 
 code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.85em;
+  font-size: 0.875em;
+  line-height: 1.25;
+  vertical-align: 0.03em;
   color: #37584D;
-  background: #F1F5F3;
-  border: 1px solid #E4EBE7;
-  border-radius: var(--radius-xs);
-  padding: 0.1em 0.36em;
+  background: #EEF3F1;
+  border-radius: var(--radius-sm);
+  padding: 0.14em 0.38em 0.17em;
   overflow-wrap: anywhere;
+}
+
+pre code {
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
 }
 
 blockquote, .editorial-callout {
