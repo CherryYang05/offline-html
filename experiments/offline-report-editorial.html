@@ -110,8 +110,33 @@
   --viz-series-1: #3D7768;
   --viz-series-2: #4F8199;
 
+  /* UI & TOC Font Weights (tuned per platform for CJK weight parity) */
+  --weight-ui-control: 500;
+  --weight-ui-primary: 550;
+  --weight-ui-active: 600;
+  --weight-toc-heading: 650;
+  --weight-toc-l1: 600;
+  --weight-toc-l2-group: 500;
+  --weight-toc-item: 450;
+  --weight-toc-num: 500;
+  --weight-toc-active: 600;
+
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   color-scheme: light;
+}
+
+/* Windows ClearType + Microsoft YaHei / Noto Sans CJK lack a 600 Semibold face
+   (weights > 500 snap to 700 Bold, and 500 renders heavier than macOS antialiased). */
+html[data-platform="windows"] {
+  --weight-ui-control: 400;
+  --weight-ui-primary: 400;
+  --weight-ui-active: 400;
+  --weight-toc-heading: 500;
+  --weight-toc-l1: 500;
+  --weight-toc-l2-group: 400;
+  --weight-toc-item: 400;
+  --weight-toc-num: 400;
+  --weight-toc-active: 500;
 }
 
 /* Warm Alabaster & Deep Ink Theme (inspired by v2) */
@@ -238,7 +263,7 @@ button {
   background: var(--bg-paper);
   color: var(--ink-body);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--weight-ui-control);
   line-height: 1.2;
   white-space: nowrap;
   transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast);
@@ -259,7 +284,7 @@ button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #FFFFFF;
-  font-weight: 550;
+  font-weight: var(--weight-ui-primary);
 }
 
 button.primary:hover:not(:disabled) {
@@ -272,7 +297,7 @@ button.accent-solid {
   background: var(--accent);
   border-color: var(--accent);
   color: #FFFFFF;
-  font-weight: 550;
+  font-weight: var(--weight-ui-primary);
 }
 
 button.accent-solid:hover:not(:disabled) {
@@ -430,7 +455,7 @@ body.presenting .present-progress-track {
   background: transparent;
   color: var(--ink-secondary);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--weight-ui-control);
 }
 
 .topbar #menu:hover,
@@ -484,7 +509,7 @@ body.presenting .present-progress-track {
   border-left: 1px solid var(--border-default);
   color: var(--ink-muted);
   font-size: 13px;
-  font-weight: 450;
+  font-weight: var(--weight-toc-item);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -559,7 +584,7 @@ body.presenting .present-progress-track {
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--weight-toc-l1);
   color: var(--ink-secondary);
 }
 
@@ -585,14 +610,14 @@ body.presenting .present-progress-track {
   background: transparent;
   color: var(--ink-secondary);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--weight-ui-control);
   font-variant-numeric: tabular-nums;
 }
 
 .type-segmented button[aria-pressed="true"] {
   background: var(--bg-paper);
   color: var(--ink-strong);
-  font-weight: 650;
+  font-weight: var(--weight-toc-heading);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
@@ -694,7 +719,7 @@ body.presenting .present-progress-track {
   background: var(--accent-soft);
   border-color: var(--accent-border);
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-ui-active);
 }
 
 #review-count {
@@ -739,7 +764,7 @@ body.presenting .present-progress-track {
   background: var(--bg-paper);
   color: var(--ink-body);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: var(--weight-ui-control);
 }
 
 .topbar #review-connect::before {
@@ -755,7 +780,7 @@ body.presenting .present-progress-track {
   background: var(--keep-bg);
   border-color: var(--keep-border);
   color: var(--keep-ink);
-  font-weight: 600;
+  font-weight: var(--weight-ui-active);
 }
 .topbar #review-connect[data-connected="true"]::before {
   background: var(--keep-ink);
@@ -765,7 +790,7 @@ body.presenting .present-progress-track {
   background: var(--change-bg);
   border-color: var(--change-border);
   color: var(--change-ink);
-  font-weight: 600;
+  font-weight: var(--weight-ui-active);
 }
 .topbar #review-connect[data-dirty="true"]::before {
   background: #D97706;
@@ -775,7 +800,7 @@ body.presenting .present-progress-track {
   background: var(--danger-bg);
   border-color: var(--danger-border);
   color: var(--danger-ink);
-  font-weight: 600;
+  font-weight: var(--weight-ui-active);
 }
 .topbar #review-connect[data-paused="true"]::before {
   background: var(--danger-ink);
@@ -867,7 +892,7 @@ body.presenting .present-progress-track {
   background: transparent;
   color: var(--ink-body);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--weight-ui-control);
   justify-content: flex-start;
   text-align: left;
 }
@@ -895,7 +920,7 @@ body.presenting .present-progress-track {
   padding: 0 13px;
   border-radius: var(--radius-sm);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: var(--weight-ui-primary);
   margin-left: 2px;
 }
 
@@ -956,7 +981,7 @@ body.presenting .present-progress-track {
 
 .rail-heading strong {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: var(--weight-toc-heading);
   letter-spacing: -0.01em;
   color: var(--ink-strong);
   line-height: 1.4;
@@ -976,7 +1001,7 @@ body.presenting .present-progress-track {
   background: transparent;
   color: var(--ink-muted);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--weight-ui-control);
 }
 .toc-fold-btn:hover {
   background: var(--bg-hover);
@@ -1023,7 +1048,7 @@ body.presenting .present-progress-track {
 .sidebar nav a.active {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-toc-active);
 }
 
 .sidebar .toc-number {
@@ -1031,7 +1056,7 @@ body.presenting .present-progress-track {
   white-space: nowrap;
   font-family: inherit;
   font-size: inherit;
-  font-weight: 500;
+  font-weight: var(--weight-toc-num);
   line-height: inherit;
   color: var(--toc-num-ink);
   font-variant-numeric: tabular-nums;
@@ -1069,7 +1094,7 @@ body.presenting .present-progress-track {
 
 .sidebar nav .toc-group > summary a {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--weight-toc-l1);
   line-height: 1.4;
   padding: 5px 6px 5px 8px;
   color: var(--ink-strong);
@@ -1081,7 +1106,7 @@ body.presenting .present-progress-track {
 
 .sidebar nav .toc-group > summary a.branch-active {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-toc-active);
 }
 
 .sidebar nav .toc-group > summary::after {
@@ -1113,14 +1138,14 @@ body.presenting .present-progress-track {
 
 .sidebar nav ol ol a {
   font-size: 15px;
-  font-weight: 450;
+  font-weight: var(--weight-toc-item);
   line-height: 1.4;
   padding: 4px 8px;
 }
 
 .sidebar nav .toc-group .toc-group > summary a {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--weight-toc-l2-group);
 }
 
 .sidebar nav .toc-group .toc-group > summary::after {
@@ -1129,7 +1154,7 @@ body.presenting .present-progress-track {
 
 .sidebar nav ol ol .toc-number {
   font-size: inherit;
-  font-weight: 450;
+  font-weight: var(--weight-toc-item);
 }
 
 .rail-bottom {
@@ -4366,6 +4391,13 @@ document.addEventListener('DOMContentLoaded', () => {
 <script id="rsi-navigation-runtime">
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
+  const platformHint = (navigator.userAgentData && navigator.userAgentData.platform)
+    || navigator.platform
+    || navigator.userAgent
+    || '';
+  if (/win/i.test(platformHint)) {
+    document.documentElement.setAttribute('data-platform', 'windows');
+  }
   const nav = document.querySelector('.sidebar nav');
   const menu = document.getElementById('menu');
   const present = document.getElementById('present');
@@ -7055,6 +7087,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function serialize(fileRevision) {
     if (reviewReadOnly) throw new Error(reviewDataError);
     const clean = sourceDoc.cloneNode(true);
+    clean.documentElement.removeAttribute('data-platform');
     const cleanReading = sanitizeAuthoredTree($('.reading'));
     clean.querySelector('.reading').replaceWith(cleanReading);
     rebuildSavedNavigation(cleanReading, clean);
@@ -8347,6 +8380,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Generate Clean 6-Section Blank Template
   $('#review-blank').addEventListener('click', () => {
     const clean = sourceDoc.cloneNode(true);
+    clean.documentElement.removeAttribute('data-platform');
     clean.title = '离线汇报';
     clean.querySelector('meta[name="description"]').content = '单文件离线汇报模板';
     clean.querySelector('meta[name="rsi-document-id"]').content = uid();
